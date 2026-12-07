@@ -28,7 +28,7 @@ const LIVE_ANSWER_EMPTY: &str = concat!(
     "0000000000000000000000000000000000000000000000000000000000000000",
 );
 
-/// ⛔ A FIXED ANSWER, not a round trip: the calldata for provider 2, word by word, as the live
+/// A fixed answer, not a round trip: the calldata for provider 2, word by word, as the live
 ///    registry accepted it (the answer above is what it said back).
 #[test]
 fn the_registry_call_is_encoded_byte_for_byte() {
@@ -225,7 +225,7 @@ fn when_nothing_answers_the_error_counts_the_companies_and_names_every_attempt()
     assert_eq!(t.asked.borrow().len(), 4, "{:?}", t.asked.borrow());
 }
 
-/// ⛔ Bytes that arrived and were rejected end the attempt: the next company is NOT asked, because
+/// Bytes that arrived and were rejected end the attempt: the next company is NOT asked, because
 ///    the caller may already have written part of the file.
 #[test]
 fn a_rejection_by_the_caller_is_final() {

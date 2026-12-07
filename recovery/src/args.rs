@@ -7,7 +7,7 @@
 //! shell completions we do not need for a dozen flags. A hundred lines here cost less to audit than
 //! one dependency, and there is no version of this file that can surprise a reader.
 //!
-//! # ⛔ The NMTS key is not an option here, and that is deliberate
+//! # The NMTS key is not an option here, and that is deliberate
 //! There is no `--code` flag anywhere in this program. A secret passed as an argument is written
 //! to the shell's history file, is visible in `ps` to every other user on the machine, and is
 //! captured verbatim by CI logs and crash reporters. The key is read from the terminal, or from
@@ -82,7 +82,7 @@ pub struct Args {
     pub aggregators: Vec<String>,
     /// May the run read from endpoints the LIST names, as well as the ones built into this program?
     ///
-    /// ⛔ Off unless asked. A recovery kit carries the NMTS key, so a kit somebody hands you is
+    /// Off unless asked. A recovery kit carries the NMTS key, so a kit somebody hands you is
     /// a document they sealed themselves — every field in it is theirs, including this list of
     /// hosts. Contacting one is a beacon: it tells its operator the address you recover from and
     /// the moment you did it. The bytes are authenticated either way, which protects what arrives
@@ -158,7 +158,7 @@ const DEFAULT_AI_DEPTH: u32 = 1;
 
 /// The `Account:` line's number when `--wallet-account` names none.
 ///
-/// ⚠ One, because an account is numbered from 1 and almost every wallet opens the first. The
+/// One, because an account is numbered from 1 and almost every wallet opens the first. The
 /// number is INSIDE the signed bytes, so a default that drifted would print a message that signs
 /// to a different slot — which is why it is a named constant rather than a literal in two places.
 const DEFAULT_WALLET_ACCOUNT: u32 = 1;
@@ -339,7 +339,7 @@ pub fn parse(argv: &[String]) -> Parsed {
         let taken = match arg {
             "--help" | "-h" => return Parsed::Print(USAGE.to_string(), 0),
             "--version" | "-V" => {
-                // ⭐ The list format ceiling is printed beside the program's own number, because
+                // The list format ceiling is printed beside the program's own number, because
                 //    that is the question a person actually has: "will my copy open this list?"
                 //    A recovery list says which format it is, and a build that predates it stops
                 //    rather than guessing — so the two numbers together are the whole answer, and
@@ -477,7 +477,7 @@ pub fn parse(argv: &[String]) -> Parsed {
             "--print-wallet-message" => match value("--print-wallet-message") {
                 Ok(v) => {
                     a.mode = Mode::PrintWalletMessage;
-                    // ⛔ Not checked here. `0x` + 64 lowercase hex is the engine's rule, the
+                    // Not checked here. `0x` + 64 lowercase hex is the engine's rule, the
                     //    address sits inside the bytes a person reads in the wallet popup, and a
                     //    second copy of that rule in this file is a second thing to drift.
                     a.wallet_message_address = Some(v);
@@ -594,7 +594,7 @@ pub fn parse(argv: &[String]) -> Parsed {
                 Ok(v) => return Parsed::Print(format!("--lang does not know \"{v}\"."), 2),
                 Err(e) => return Parsed::Print(e, 2),
             },
-            // ⛔ The arguments this program refuses on purpose. Saying so beats an "unknown
+            // The arguments this program refuses on purpose. Saying so beats an "unknown
             //    option" that reads as a typo and invites the caller to look for the right
             //    spelling of a flag that must never exist.
             "--code" | "--account-code" => {
@@ -606,7 +606,7 @@ pub fn parse(argv: &[String]) -> Parsed {
                     2,
                 )
             }
-            // ⛔ A wallet's signature unwraps the NMTS key, so it is key material and the rule
+            // A wallet's signature unwraps the NMTS key, so it is key material and the rule
             //    above is the rule here: whoever holds it holds the account for as long as the
             //    slot exists, and an argument is the one place a secret cannot be taken back from.
             "--wallet-signature" => {
@@ -677,7 +677,7 @@ pub fn parse(argv: &[String]) -> Parsed {
             2,
         );
     }
-    // ⚠ Both of these are lines of the SIGNED MESSAGE and nothing else reads them. Accepted
+    // Both of these are lines of the SIGNED MESSAGE and nothing else reads them. Accepted
     //   quietly elsewhere, they would look like they had been applied to an opening that never
     //   saw them.
     if (wallet_account_seen || a.wallet_app.is_some()) && a.mode != Mode::PrintWalletMessage {

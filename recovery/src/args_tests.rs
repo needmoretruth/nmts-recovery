@@ -1,6 +1,6 @@
 //! Tests for [`crate::args`] — the hand-written command line.
 //!
-//! ⛔ ITS OWN FILE BECAUSE `args.rs` HAS A CEILING. `check:size` holds Rust files to 700 lines,
+//! Its own file because `args.rs` has a ceiling. `check:size` holds Rust files to 700 lines,
 //!    and the wallet flags did not fit beside 300 lines of tests. Nothing about the tests moved:
 //!    they are still `mod tests` inside the module (`#[cfg(test)] #[path = "args_tests.rs"] mod
 //!    tests;`), so `super::*` reaches `USAGE` and the private constants exactly as before — and the
@@ -43,7 +43,7 @@ fn the_gui_does_not_need_a_map_up_front() {
     }
 }
 
-/// ⛔ The refusal is the feature. If this ever passes as an ordinary flag, a secret starts
+/// The refusal is the feature. If this ever passes as an ordinary flag, a secret starts
 ///    landing in shell histories.
 #[test]
 fn the_account_code_cannot_be_passed_as_an_argument() {
@@ -53,7 +53,7 @@ fn the_account_code_cannot_be_passed_as_an_argument() {
     }
 }
 
-/// ⛔ English regardless of the environment. A tool that changes language on its own produces
+/// English regardless of the environment. A tool that changes language on its own produces
 ///    output nobody can quote in a bug report, and the person reading the screen during a
 ///    recovery is not necessarily the person whose machine it is.
 #[test]
@@ -194,7 +194,7 @@ fn a_port_that_is_not_a_port_is_refused() {
 
 /// The crate names `Cargo.toml` marks as the ones that talk to the network.
 ///
-/// ⛔ THE NAME IS READ, NOT WRITTEN HERE. See the marker's own comment in `Cargo.toml`. If
+/// The name is read, not written here. See the marker's own comment in `Cargo.toml`. If
 ///    nothing is marked this fails rather than returning an empty list: an empty list would
 ///    make the search below find no files, and a found set of nothing compared against a
 ///    table of two would look like an ordinary red — but a found set of nothing compared
@@ -240,7 +240,7 @@ fn crates_that_talk_to_the_network(cargo_toml: &std::path::Path) -> Vec<String> 
     names
 }
 
-/// ⛔ EVERY PART OF THIS PROGRAM THAT OPENS A SOCKET IS NAMED IN THE HELP.
+/// Every part of this program that opens a socket is named in the help.
 ///
 /// The help used to end its "what it needs" paragraph with *"Neither is ever sent anywhere"*.
 /// That sentence was true about the two things it named — the NMTS key and the list — and
@@ -254,7 +254,7 @@ fn crates_that_talk_to_the_network(cargo_toml: &std::path::Path) -> Vec<String> 
 /// help describes.** Adding a third destination turns this red until both the table below and
 /// the help have been told about it.
 ///
-/// ⚠ Which files those are is decided by two things this test no longer writes down itself:
+/// Which files those are is decided by two things this test no longer writes down itself:
 ///   the client crate's NAME, which comes from the `@opens-sockets` marker in `Cargo.toml`,
 ///   and the three ways a Rust file can name a crate — a path through it, an import of it, and
 ///   an import that renames it, including inside a brace group. The
@@ -264,7 +264,7 @@ fn crates_that_talk_to_the_network(cargo_toml: &std::path::Path) -> Vec<String> 
 ///   searched for: invisible here, the found set still equal to the table, and the help green
 ///   while a third destination existed. Measured — with the old search that file passed.
 ///
-/// ⚠ THE CLIENT CRATE IS NOT SPELLED ANYWHERE IN THIS FILE, and that is deliberate. This is
+/// The client crate is not spelled anywhere in this file, and that is deliberate. This is
 ///   the third gate in this repository to learn that a test which reads source code must think
 ///   about ITSELF first: written out, the name in a sentence like the one above is indexed by
 ///   this very search, and the test reports the file it lives in as a thing that opens sockets.
@@ -272,8 +272,8 @@ fn crates_that_talk_to_the_network(cargo_toml: &std::path::Path) -> Vec<String> 
 fn every_part_of_this_program_that_opens_a_socket_is_named_in_the_help() {
     // file stem → the phrase in the help that describes what it contacts.
     //
-    // ⚠ `filecoin` (NMTS Heavy, 2026-09-24) asks storage companies for pieces and a public Filecoin
-    //   node for a company's address. Its row is here, so this test stays red until the help's
+    // `filecoin` (NMTS Heavy, 2026-09-24) asks storage companies for pieces and a public Filecoin
+    //   node for a company's address. Its row is here, so this test keeps failing until the help's
     //   WHAT GOES OUT block says "Filecoin" — that sentence is the main session's to write.
     const NAMED: [(&str, &str); 3] = [
         ("source", "Walrus aggregator"),
@@ -287,11 +287,11 @@ fn every_part_of_this_program_that_opens_a_socket_is_named_in_the_help() {
     // the client is written in this file at all — which is also why this test cannot match its
     // own search the way an ordinary needle would.
     //
-    // ⚠ The third form is not a duplicate of the second. An import group puts the rename
+    // The third form is not a duplicate of the second. An import group puts the rename
     //   inside braces — `use {std::time::Duration, name as web};` — and that line contains
     //   neither a path through the crate nor an import beginning with its name. Measured with
     //   only the first two forms: a module written that way called the network from a file
-    //   this test judged and reported as clean, and the run was green.
+    //   this test judged and reported as clean, and the run passed.
     let needles: Vec<String> = clients
         .iter()
         .flat_map(|c| [format!("{c}::"), format!("use {c}"), format!("{c} as ")])
@@ -322,7 +322,7 @@ fn every_part_of_this_program_that_opens_a_socket_is_named_in_the_help() {
         clients.len(),
         clients.join(", ")
     );
-    // ⚠ A floor, because a search that reads nothing agrees with everything. Set below what
+    // A floor, because a search that reads nothing agrees with everything. Set below what
     //   the crate holds today, so growth is free and a walk that stops walking is not.
     assert!(
         judged >= 8,
@@ -337,9 +337,9 @@ fn every_part_of_this_program_that_opens_a_socket_is_named_in_the_help() {
         "a source file that talks to the network is not in this test's table — add it here \
          AND say in the help what it contacts"
     );
-    // ⚠ THE PHRASE MUST BE INSIDE THE OUTBOUND BLOCK, not merely somewhere in the help
+    // The phrase must be inside the outbound block, not merely somewhere in the help
     //   (learned while writing this: "Sui node" also appears in the `--rpc` option line, so
-    //   the first version of this check stayed green with the sentence deleted).
+    //   the first version of this check kept passing with the sentence deleted).
     let start = USAGE
         .find("WHAT GOES OUT")
         .expect("the help lost its outbound section");

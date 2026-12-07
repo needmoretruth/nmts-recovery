@@ -94,7 +94,7 @@ fn account_with_a_slot(signature: &[u8]) -> (Fixture, Vec<u8>) {
     (fx, slot.to_vec())
 }
 
-/// ⛔ THE MESSAGE THE PROGRAM PRINTS IS THE MESSAGE THE ENGINE WRAPS UNDER. If these ever differ
+/// The message the program prints is the message the engine wraps under. If these ever differ
 ///    by one byte, everyone who signed what this program printed gets a slot that never opens, and
 ///    the only symptom is a refusal that reads like the wrong wallet.
 #[test]
@@ -126,7 +126,7 @@ fn the_printed_message_is_the_engines_bytes_and_nothing_more() {
         opener::opener_message(&address, 3, Some("example.com")).expect("canonical")
     );
 
-    // ⚠ Everything that is not the message goes to stderr, so a redirect keeps the file exact —
+    // Everything that is not the message goes to stderr, so a redirect keeps the file exact —
     //   and the one fact a person cannot guess is in it.
     let said = String::from_utf8_lossy(&out.stderr).to_lowercase();
     assert!(said.contains("personal message"), "stderr: {said}");
@@ -170,7 +170,7 @@ fn a_slot_and_a_signature_restore_the_files() {
             fs::read(fx.path("out").join("docs/notes.txt")).expect("restored"),
             b"the quick brown fox"
         );
-        // ⛔ Neither secret is echoed. The signature opens the account and so does the key it
+        // Neither secret is echoed. The signature opens the account and so does the key it
         //    unwraps; a program that printed either would put both in a terminal's scrollback.
         let all = format!("{stdout}{}", String::from_utf8_lossy(&out.stderr));
         assert!(
@@ -183,7 +183,7 @@ fn a_slot_and_a_signature_restore_the_files() {
         );
     }
 
-    // ⛔ AND THE SAME SIGNATURE AS AN ARGUMENT IS REFUSED, with the file flag named. If this ever
+    // And the same signature as an argument is refused, with the file flag named. If this ever
     //    parses, a value that opens somebody's account starts landing in shell histories — and it
     //    would work, which is what makes it the mistake nobody notices making.
     let out = run(&[
@@ -213,7 +213,7 @@ fn a_slot_and_a_signature_restore_the_files() {
     );
 }
 
-/// ⛔ THE DISCRIMINATING TEST: a signature that is perfectly valid and simply not this one. It has
+/// The discriminating test: a signature that is perfectly valid and simply not this one. It has
 ///    to fail, it has to say why in a way that does not narrow the guess, and it has to leave
 ///    nothing behind that looks like a restored file.
 #[test]
@@ -312,7 +312,7 @@ fn a_wallet_that_cannot_be_used_and_a_file_that_is_not_a_slot_are_each_named() {
     assert!(said.contains("62") && said.contains("18"), "{said}");
 }
 
-/// ⛔ A SLOT WITHOUT ITS SIGNATURE MUST NOT FALL THROUGH TO THE NMTS-KEY PROMPT. A person who set
+/// A slot without its signature must not fall through to the NMTS-key prompt. A person who set
 ///    out not to need their NMTS key would be asked for it by a program that had already been told
 ///    where the key is — and a flag that reaches nothing must not be accepted in silence either.
 #[test]

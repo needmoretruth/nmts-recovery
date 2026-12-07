@@ -89,7 +89,7 @@ fn the_plan_names_each_files_network() {
     assert!(fx.path(&format!("blobs/piece-{cid}.bin")).exists());
 }
 
-/// ⛔ When no company returns a part, the person is told how many were asked, the exit code says
+/// When no company returns a part, the person is told how many were asked, the exit code says
 ///    something failed, and nothing half-written is left. All traffic goes to a closed local port,
 ///    so this also proves the attempt (recorded addresses, then the registry) leaves no machine.
 #[test]

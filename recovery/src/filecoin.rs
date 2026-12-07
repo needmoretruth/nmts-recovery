@@ -11,7 +11,7 @@
 //! 2. When all of those fail: each company's current address, read from the registry with a
 //!    JSON-RPC `eth_call` to a public Filecoin node, then `{that address}/piece/{PieceCID}`.
 //!
-//! ⛔ No PieceCID is recomputed. The bytes are an NCF-3 stream that authenticates itself against
+//! No PieceCID is recomputed. The bytes are an NCF-3 stream that authenticates itself against
 //!    the file key, so a company serving the wrong bytes is refused by the same checks as a Walrus
 //!    part; a second check on the same bytes would put a hash tree over 512 MiB in this program.
 //!
@@ -190,7 +190,7 @@ impl Transport for Web {
 
 /// Get one piece: the recorded addresses in order, then each company's current one.
 ///
-/// ⛔ Once bytes have been handed to `consume`, its answer is final — trying the next company after
+/// Once bytes have been handed to `consume`, its answer is final — trying the next company after
 ///    the caller has started writing would join two attempts into one file.
 pub fn fetch_piece(
     t: &dyn Transport,

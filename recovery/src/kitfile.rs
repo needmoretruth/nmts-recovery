@@ -6,14 +6,14 @@
 //! * the **recovery list** (`.nmtsmap`) — the sealed index. Useless on its own; the NMTS key
 //!   opens it. Losing control of it costs nothing.
 //! * the **recovery kit** (`.txt`) — the NMTS key **in the clear**, and since kit version 2 the
-//!   recovery list embedded alongside it. ⛔ Whoever holds this file holds the account: every file,
+//!   recovery list embedded alongside it. Whoever holds this file holds the account: every file,
 //!   and the wallet, because the same key derives both.
 //!
 //! This program reads either. When it is given a kit it says so out loud, because a person who
 //! pointed at the wrong file should find out from a sentence rather than from the absence of a
 //! question they expected to be asked.
 //!
-//! # ⛔ The machine block is delimited by fixed ASCII, not by the label above it
+//! # The machine block is delimited by fixed ASCII, not by the label above it
 //! The kit's headings are written in whatever language the person was using. A parser that looked
 //! for the heading would work in one language and fail in another — and it would fail on the day
 //! somebody is trying to recover, which is the only day it matters. So the data sits between two
@@ -42,9 +42,9 @@ pub struct KitFile {
     pub format: String,
     pub version: u64,
     pub account_id: String,
-    /// The NMTS key, in the clear. ⛔ Never printed, never written anywhere by this program.
+    /// The NMTS key, in the clear. Never printed, never written anywhere by this program.
     ///
-    /// ⛔ `Zeroizing` rather than `String`: this is the one field in the file that opens the whole
+    /// `Zeroizing` rather than `String`: this is the one field in the file that opens the whole
     /// account, and it is here in plaintext. The wrapper clears it when this value goes away, and
     /// — the part that actually holds over time — makes a bare `String` not fit here.
     #[serde(default, deserialize_with = "into_zeroizing")]
@@ -55,7 +55,7 @@ pub struct KitFile {
 
 /// Read a string straight into the wrapper that clears it.
 ///
-/// ⛔ Not "read a `String`, then wrap it". `Zeroizing::new` takes ownership of the very buffer
+/// Not "read a `String`, then wrap it". `Zeroizing::new` takes ownership of the very buffer
 /// serde built, so exactly one copy of the NMTS key ever exists and that copy is the one that
 /// gets cleared. Wrapping a value that was first stored somewhere else would leave the first one
 /// behind, which is the whole thing this is here to prevent.
@@ -137,7 +137,7 @@ mod tests {
         assert!(k.recovery_list.is_some());
     }
 
-    /// ⛔ The markers, not the heading. The heading is written in the person's language and this
+    /// The markers, not the heading. The heading is written in the person's language and this
     ///    parser must work whatever that language was.
     #[test]
     fn the_heading_language_does_not_matter() {

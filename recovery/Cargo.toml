@@ -16,7 +16,7 @@ path = "src/main.rs"
 # The NCF-3 engine. Path dependency here; in the published repository the two crates sit side by
 # side in one workspace, so a stranger who clones it gets a build with nothing else to fetch.
 #
-# ⛔ THIS TOOL ADDS NO CRYPTOGRAPHY OF ITS OWN. Every key derivation, every envelope, every stream
+# This tool adds no cryptography of its own. Every key derivation, every envelope, every stream
 #    decryption is a call into the same crate the browser compiles to WASM and the same conformance
 #    vectors arbitrate. A recovery tool that reimplemented any of it would be a second opinion
 #    nobody asked for, and the first place a mistake would hide.
@@ -32,10 +32,10 @@ sha2 = "0.10"
 
 # The one network dependency: a blocking HTTP client.
 #
-# ⚠ It is a dependency on a READ path and nothing else, and the NMTS key never reaches it —
+# It is a dependency on a READ path and nothing else, and the NMTS key never reaches it —
 #   keys are derived locally. Two kinds of request cross the network: a public blob by its public
 #   id (`source.rs`), and, with `--find` only, a question to a public Sui node about which blobs a
-#   wallet owns (`discover.rs`). ⛔ This comment used to say the blob request was the only one; it
+#   wallet owns (`discover.rs`). This comment used to say the blob request was the only one; it
 #   was written before `--find` existed and stayed wrong. The terminal help's WHAT GOES OUT block
 #   is the copy a person actually reads, and a test holds it level with the code.
 #   `--blobs-dir` skips this code entirely for anyone who would rather fetch the blobs themselves
@@ -46,7 +46,7 @@ sha2 = "0.10"
 # more memory than the list said to expect. `rustls` brings its own bundled root certificates, so
 # the tool does not depend on how the machine it is rescued onto happens to be configured.
 #
-# ⛔ @opens-sockets — this marker says the dependency on the NEXT LINE is the one that talks to
+# @opens-sockets — this marker says the dependency on the NEXT LINE is the one that talks to
 #   the network. It is read by the test in `src/args.rs` that holds the help's WHAT GOES OUT block
 #   level with the code: to find the files that reach the network, that test searches the source
 #   for the client crate's name, and the name used to be written into the test itself. A name
@@ -58,19 +58,19 @@ ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 # Clearing the NMTS key out of memory when the value holding it goes away.
 #
-# ⛔ THE ENGINE CRATE ALREADY DOES THIS FOR ITS OWN TYPES — `AccountCode` and every key derived
+# The engine crate already does this for its own types — `AccountCode` and every key derived
 #   from it clear themselves on drop. What was left uncovered was the TEXT on the way in: the line
 #   read from the terminal, the contents of a `--code-file`, and the NMTS key a recovery kit
 #   carries in the clear. Those were ordinary `String`s, so the code stayed in freed heap memory,
 #   where a core dump or a swapped-out page can outlive the run. `Zeroizing<String>` closes the
 #   gap by type: a bare `String` no longer fits where the code is carried.
 #
-# ⚠ It adds nothing to the dependency graph — `nmts-crypto` already pulls this exact crate in.
+# It adds nothing to the dependency graph — `nmts-crypto` already pulls this exact crate in.
 zeroize = "1"
 
 # Hiding what is typed at the NMTS-key prompt, on all three desktop platforms.
 #
-# ⛔ This is here because the alternative was worse. Turning terminal echo off is a system call on
+# This is here because the alternative was worse. Turning terminal echo off is a system call on
 #   Unix and a console-mode change on Windows, and calling either directly from Rust means `unsafe`,
 #   which this crate forbids. The version before this one shelled out to `stty`, which works on Unix
 #   and does not exist on Windows — so a Windows user typed their NMTS key onto a visible screen
@@ -80,12 +80,12 @@ rpassword = "7"
 
 # ── Turning a wallet seed into what a wallet app understands ─────────────────────────────────
 #
-# ⛔ These three are here because an NMTS key derives a WALLET as well as file keys, and a
+# These three are here because an NMTS key derives a WALLET as well as file keys, and a
 #   person recovering from a dead service needs both. The engine crate stops at the 32-byte seed
 #   (that is where the frozen format stops); an address and an importable key are Sui's rules, not
 #   ours, and are applied here.
 #
-# ⚠ Every one of them is checked against values produced by the library the product itself uses —
+# Every one of them is checked against values produced by the library the product itself uses —
 #   see the fixtures in `src/derive.rs`. A mismatch here would hand somebody the wrong address to
 #   fund, or a key that is not theirs, and nothing else in this program would notice.
 ed25519-dalek = { version = "2", default-features = false }

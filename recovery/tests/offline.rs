@@ -53,7 +53,7 @@ fn a_code_and_a_map_give_the_files_back() {
     assert_eq!(restored(&fx, "docs/batched.txt"), b"inside a cohort");
 }
 
-/// ⛔ THE DISCRIMINATING TEST for the defect `RECOVERY-MANIFEST.md` §2.1 exists for: two parts of
+/// The discriminating test for the defect `RECOVERY-MANIFEST.md` §2.1 exists for: two parts of
 ///    one file listed in the wrong order. Every part is internally valid and every tag
 ///    authenticates, so only a positional check catches it. If this ever passes, a person gets a
 ///    file back that is silently scrambled — the worst outcome this program has.
@@ -74,7 +74,7 @@ fn parts_served_in_the_wrong_order_are_refused_rather_than_written() {
     assert!(!out.status.success(), "a scrambled file was accepted");
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("where part 0 of 2 belongs"), "{text}");
-    // ⛔ And nothing is left on disk that could be mistaken for the file.
+    // And nothing is left on disk that could be mistaken for the file.
     assert!(
         !fx.path("out/swapped.bin").exists(),
         "a bad file was written"
@@ -86,7 +86,7 @@ fn parts_served_in_the_wrong_order_are_refused_rather_than_written() {
     );
 }
 
-/// ⛔ THE SAME DEFECT WITH THE SAFETY NET REMOVED. An item written before content hashes existed
+/// The same defect with the safety net removed. An item written before content hashes existed
 ///    has nothing spanning its parts, so the positional check is the ONLY thing standing between a
 ///    swapped part list and a silently scrambled file. Without this test the previous one passes on
 ///    the hash alone, and deleting `verify_placement` would look safe.
@@ -114,7 +114,7 @@ fn wrong_order_is_caught_even_when_there_is_no_content_hash_to_fall_back_on() {
     );
 }
 
-/// ⭐ SIZE PADDING. A stored part may be sealed larger than the bytes it contributes,
+/// Size padding. A stored part may be sealed larger than the bytes it contributes,
 ///    so that whoever can see the stored object cannot read the file's real size off it. The
 ///    padding goes INTO the plaintext — an NCF-3 header is authenticated but not encrypted, so
 ///    anything appended to the blob would leave the true length legible at offset 16 — and the
@@ -177,7 +177,7 @@ fn padding_on_the_tail_of_a_multi_part_file_is_taken_off_again() {
     assert_eq!(restored(&fx, "photos/photo.raw"), real);
 }
 
-/// ⛔ THE DISCRIMINATING HALF. Tolerating padding must not become tolerating a length the list
+/// The discriminating half. Tolerating padding must not become tolerating a length the list
 ///    and the stored bytes disagree about. Here the part really was padded and the list does NOT
 ///    say so — which is what an edited list looks like — and the tool must stop on the sealed
 ///    header exactly as it did before padding existed. If this ever passes, `padded_len` has
@@ -245,7 +245,7 @@ fn a_content_hash_that_does_not_match_stops_the_file() {
     assert!(!fx.path("out/a.bin").exists());
 }
 
-/// ⛔ "Wrong code" and "damaged map" fail the same decryption. Telling them apart is what stops a
+/// "Wrong code" and "damaged map" fail the same decryption. Telling them apart is what stops a
 ///    person hunting for a backup of a file that was never broken.
 #[test]
 fn a_different_accounts_code_says_so_instead_of_blaming_the_map() {
@@ -414,7 +414,7 @@ fn an_escaped_folder_name_stays_one_folder() {
 
 // --- the recovery kit: one file with everything in it -------------------------------------------
 
-/// ⭐ The kit is the shape the product hands people when they want one file rather than two: the
+/// The kit is the shape the product hands people when they want one file rather than two: the
 ///    NMTS key and the recovery list together. This program has to accept it, take the list out
 ///    of it, and NOT ask for a key that is printed in the file it was just given.
 #[test]
@@ -425,7 +425,7 @@ fn a_recovery_kit_alone_gives_the_files_back() {
     fx.write_map(vec![item]);
     fx.write_kit();
 
-    // ⛔ No --code-file. The kit carries the code, and the whole point is that it is enough.
+    // No --code-file. The kit carries the code, and the whole point is that it is enough.
     let out = Command::new(env!("CARGO_BIN_EXE_nmts-recovery"))
         .args(["--map", fx.path("kit.txt").to_str().expect("utf8")])
         .args(["--out", fx.path("out").to_str().expect("utf8")])
@@ -440,7 +440,7 @@ fn a_recovery_kit_alone_gives_the_files_back() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(said.contains("recovery list is inside it"), "{said}");
-    // ⛔ And it says so out loud. Using a key without asking is right here; doing it quietly is not.
+    // And it says so out loud. Using a key without asking is right here; doing it quietly is not.
     assert!(
         said.contains("carries your NMTS key in the clear"),
         "{said}"
@@ -496,7 +496,7 @@ fn deriving_from_a_code_alone_prints_the_public_values_and_no_secrets() {
         "one code, no revocation line: {said}"
     );
     assert!(said.contains("0x"), "no wallet address: {said}");
-    // ⛔ Not by default. Somebody checking an account id must not get a spendable key for free.
+    // Not by default. Somebody checking an account id must not get a spendable key for free.
     assert!(
         !said.contains("suiprivkey"),
         "a private key was printed unasked: {said}"
@@ -539,7 +539,7 @@ fn asking_for_secrets_prints_them_after_the_warning_about_them() {
 
 /// A restored file keeps the date the list recorded for it.
 ///
-/// ⭐ The reason this is worth bytes in a format: a recovery used to hand a person four hundred
+/// The reason this is worth bytes in a format: a recovery used to hand a person four hundred
 /// files all dated the moment of the recovery, which is the one date that is certainly wrong. The
 /// dates come out of the storage layer and are checked against nothing, so they may not decide
 /// anything — but writing them onto the files decides nothing.
@@ -573,7 +573,7 @@ fn a_restored_file_keeps_the_date_the_list_recorded() {
 
 /// A list with no dates leaves the file with the date it was written — not 1970.
 ///
-/// ⛔ The discriminating half. An implementation that parsed nothing and passed the epoch through
+/// The discriminating half. An implementation that parsed nothing and passed the epoch through
 /// would satisfy the test above's opposite and stamp every file "1 January 1970", which reads as
 /// data corruption to anyone looking at the folder.
 #[test]
@@ -637,7 +637,7 @@ fn the_list_says_who_wrote_it_and_which_chain_it_belongs_to() {
     );
 }
 
-/// ⛔ A STORAGE ADDRESS THE LIST NAMES IS NOT CONTACTED, AND THE RUN SAYS SO.
+/// A storage address the list names is not contacted, and the run says so.
 ///
 /// The document is sealed, but a recovery kit carries the NMTS key, so a kit somebody hands you
 /// was sealed by them and every field in it is theirs — this list of hosts included. Contacting one
@@ -684,7 +684,7 @@ fn a_list_without_the_block_prints_no_invented_facts() {
     let out = fx.run(&["--list"]);
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("a.txt"), "{text}");
-    // ⛔ No stand-in chain, no guessed product version. "?" is only ever printed beside values the
+    // No stand-in chain, no guessed product version. "?" is only ever printed beside values the
     //    document did carry a block for; a document with none gets no line at all.
     assert!(!text.contains("Written by"), "{text}");
     assert!(!text.contains("walrus/"), "{text}");
@@ -710,6 +710,6 @@ fn a_count_that_disagrees_with_what_was_read_is_reported() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("says it holds 12 files"), "{text}");
     assert!(text.contains("1 were read"), "{text}");
-    // ⛔ And it is a warning, not a refusal: the one file that IS in the list still comes back.
+    // And it is a warning, not a refusal: the one file that IS in the list still comes back.
     assert!(out.status.success(), "{text}");
 }

@@ -8,7 +8,7 @@
 //! control window) switches it. Nothing is auto-detected: a program whose output changes with a
 //! machine's locale is a program whose output cannot be quoted in a bug report.
 //!
-//! ⛔ No message here promises anything the program has not already done. "Restored 412 files" is
+//! No message here promises anything the program has not already done. "Restored 412 files" is
 //!    printed after 412 files were written and their hashes checked, never before.
 
 use crate::args::Lang;
@@ -66,7 +66,7 @@ pub const MAP_NOT_A_MAP: Line = Line(
 
 /// Said when a recovery KIT is offered to the control page instead of a recovery list.
 ///
-/// ⛔ A kit holds the NMTS key in the clear. The whole design of this program says the key is
+/// A kit holds the NMTS key in the clear. The whole design of this program says the key is
 /// typed in the terminal and never goes near a browser, and a kit chosen in the page's file picker
 /// walks straight past that. So the page refuses a kit before it reads one, and this sentence is
 /// what it says — with the command that does work, because a person who saved only the kit has no
@@ -111,7 +111,7 @@ pub const SUMMARY_HEAD: Line = Line("This list covers:", "이 복구 목록이 �
 
 /// What the list says about ITSELF, printed above what it covers (owner directive, 2026-08-19).
 ///
-/// ⭐ The half that earns its line is `{chain}`. Before it existed, a blob id from testnet and one
+/// The half that earns its line is `{chain}`. Before it existed, a blob id from testnet and one
 /// from mainnet were the same string to this program, so a list that resolved to nothing looked
 /// exactly like a list whose bytes were gone.
 pub const LIST_ABOUT: Line = Line(
@@ -124,7 +124,7 @@ pub const LIST_SPEC: Line = Line("Format: {url}", "형식 설명: {url}");
 
 /// The document's own count does not match what was parsed out of it.
 ///
-/// ⛔ Said, not enforced. The document is one authenticated envelope, so this cannot be an attack —
+/// Said, not enforced. The document is one authenticated envelope, so this cannot be an attack —
 /// it is a reader that skipped records it did not recognise, which is exactly the case a person
 /// must be told about rather than left to discover by a missing file.
 pub const LIST_TOTALS_DISAGREE: Line = Line(
@@ -147,7 +147,7 @@ pub const NOTHING_MATCHED: Line = Line(
 
 /// The list named hosts to fetch from, and this run did not contact them.
 ///
-/// ⛔ SAID OUT LOUD RATHER THAN DONE QUIETLY. Holding them back is the safe default, but a person
+/// Said out loud rather than done quietly. Holding them back is the safe default, but a person
 /// whose files will not come back needs to know that another address exists and that they may use
 /// it. `{list}` is filled with the addresses, one per line.
 pub const RECORDED_HELD_BACK: Line = Line(
@@ -577,7 +577,7 @@ pub const WALLET_APP_NOT_CANONICAL: Line = Line(
 
 /// Every line above, in one place.
 ///
-/// ⛔ This exists so the both-languages check below has something to iterate. A list maintained by
+/// This exists so the both-languages check below has something to iterate. A list maintained by
 ///    hand would drift, which is why the test does not trust it either — it counts the declarations
 ///    in this file's own source and refuses to pass if the two numbers differ.
 #[cfg(test)]

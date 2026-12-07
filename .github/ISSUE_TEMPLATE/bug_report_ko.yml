@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        ⛔ **보안 문제라면 여기에 올리지 말아 주십시오.** **nmts@nmts.me** 로 메일을 주시거나,
-        계정이 필요 없는 https://nmts.me/ask 의 문의함을 쓰십시오. SECURITY.md 를 봐 주십시오.
+        ⛔ **보안 문제라면 여기에 올리지 말아 주십시오.** **security@needmoretruth.com**으로 메일을 주십시오.
+        SECURITY.md 를 봐 주십시오.
         영어로 쓰셔도 됩니다 — 둘 다 읽습니다.
   - type: textarea
     id: what-happened

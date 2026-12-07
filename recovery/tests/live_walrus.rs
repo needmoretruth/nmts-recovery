@@ -14,7 +14,7 @@
 //! reaches out to the network — a test suite that silently needs the internet is one that fails for
 //! reasons that have nothing to do with the code.
 //!
-//! ⚠ It uses `curl` for the upload on purpose. Storing blobs is not something this program does,
+//! It uses `curl` for the upload on purpose. Storing blobs is not something this program does,
 //! and giving it a write path just to test its read path would be the wrong shape entirely.
 
 use std::fs;
@@ -66,7 +66,7 @@ fn a_real_blob_on_walrus_comes_back_as_the_original_file() {
     let body = String::from_utf8_lossy(&put.stdout).to_string();
     let Some(blob_id) = blob_id_from(&body) else {
         // The publisher is a free public service and is allowed to say no. That is not this
-        // program failing, and reporting it as such would train us to ignore a red test.
+        // program failing, and reporting it as such would train us to ignore a failing test.
         eprintln!("the public testnet publisher did not store the blob; response was:\n{body}");
         eprintln!("SKIPPED — nothing was proven. Re-run when the publisher answers.");
         return;
@@ -119,7 +119,7 @@ fn a_real_blob_on_walrus_comes_back_as_the_original_file() {
     )
     .expect("map");
 
-    // ⛔ No --blobs-dir. The bytes come off the real network, through the program's own fetch path.
+    // No --blobs-dir. The bytes come off the real network, through the program's own fetch path.
     let out = Command::new(env!("CARGO_BIN_EXE_nmts-recovery"))
         .args([
             "--map",

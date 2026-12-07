@@ -22,7 +22,7 @@
 //! * It cannot prove a blob is still stored. It finds out by fetching it.
 //!
 //! ## The NMTS key
-//! It is read from the terminal, or from `--code-file`. ⛔ There is no `--code` flag, on purpose —
+//! It is read from the terminal, or from `--code-file`. There is no `--code` flag, on purpose —
 //! see `args.rs` — and it is never typed into the control window either. Nothing here writes the
 //! key anywhere, and the only thing that ever crosses the network is a request for a public blob
 //! by its public id.
@@ -150,7 +150,7 @@ fn show_derived(a: &args::Args) -> Result<ExitCode, String> {
         println!("  {}", derive::evm_line(w, lang));
     }
     if a.secrets {
-        // ⛔ The warning comes BEFORE the keys, not after. A person scrolling back to read a
+        // The warning comes BEFORE the keys, not after. A person scrolling back to read a
         //    caution that was printed underneath the thing it cautions about has already read it.
         println!("\n{}", msg::DERIVE_SECRET_WARNING.get(lang));
         for w in &d.wallets {
@@ -170,7 +170,7 @@ fn show_derived(a: &args::Args) -> Result<ExitCode, String> {
     } else {
         println!("\n{}", msg::DERIVE_PUBLIC_ONLY.get(lang));
     }
-    // ⛔ The warning first, then the key — the order the Sui keys' warning is printed in.
+    // The warning first, then the key — the order the Sui keys' warning is printed in.
     if let Some(i) = a.export_evm_key {
         let warning = msg::EVM_KEY_WARNING
             .get(lang)
@@ -178,7 +178,7 @@ fn show_derived(a: &args::Args) -> Result<ExitCode, String> {
         println!("\n{warning}\n  {}", *derive::evm_private_key_hex(&keys, i));
     }
     if a.ai_accounts {
-        // ⛔ The warning comes BEFORE the codes, for the reason the private keys' does.
+        // The warning comes BEFORE the codes, for the reason the private keys' does.
         println!("\n{}", msg::DERIVE_AI_WARNING.get(lang));
         println!("\n{}", msg::DERIVE_AI_HEAD.get(lang));
         for account in derive::ai_accounts(&keys, a.ai_depth)? {
@@ -268,7 +268,7 @@ fn open_from_file(
     a: &args::Args,
     lang: Lang,
 ) -> Result<(RecoveryManifest, Option<String>), String> {
-    // ⛔ Wrapped because THIS FILE MAY BE A KIT, and a kit has the NMTS key written in it in
+    // Wrapped because THIS FILE MAY BE A KIT, and a kit has the NMTS key written in it in
     //    the clear. The extracted field is cleared on its own; the whole file's text is the other
     //    copy, and it is the larger one.
     let raw = Zeroizing::new(
@@ -281,7 +281,7 @@ fn open_from_file(
         (parse_list(&raw, lang)?, None)
     };
 
-    // ⛔ A kit that carries the code is used WITHOUT asking, and the program says so. Asking a
+    // A kit that carries the code is used WITHOUT asking, and the program says so. Asking a
     //    person to type a code that is printed in the file they just handed over would protect
     //    nothing — whoever has the file has the code — while teaching them the question means
     //    something. `--code-file` still wins, for anyone keeping the two apart deliberately.
@@ -296,7 +296,7 @@ fn open_from_file(
     };
     let keys = nmts_crypto::kdf::derive(&code).map_err(|e| format!("{e}"))?;
 
-    // ⛔ THE ACCOUNT IS CHECKED BEFORE THE LIST IS OPENED, and the order is the point. Both a wrong
+    // The account is checked before the list is opened, and the order is the point. Both a wrong
     //    code and a damaged list fail the same decryption, and a person told "the list would not
     //    open" when the truth is "that is a different account's code" will go looking for a backup
     //    of a file that was never broken. The account id is public and carried in the wrapper
@@ -346,7 +346,7 @@ fn proceed(
         return Ok(ExitCode::from(1));
     }
 
-    // ⭐ WHERE TO ASK, decided once, from what the SEALED list says about itself (owner directive, 2026-08-19). An
+    // Where to ask, decided once, from what the SEALED list says about itself (owner directive, 2026-08-19). An
     //    explicit `--aggregator` still wins outright: a person who named an endpoint means it.
     let endpoints = source::endpoints_for(&a.aggregators, manifest, a.use_recorded_aggregators);
     if !endpoints.held_back.is_empty() {
@@ -422,7 +422,7 @@ fn open_kit(
         .recovery_list
         .ok_or_else(|| msg::KIT_NO_LIST.get(lang).to_string())?;
     let wrapper = parse_list(&list.to_string(), lang)?;
-    // ⛔ The kit says which account it is for, and so does the list sealed inside it. They come
+    // The kit says which account it is for, and so does the list sealed inside it. They come
     //    from the same moment, so they agree — unless somebody assembled this file by hand, in
     //    which case a person should hear it before their NMTS key goes anywhere near it.
     if kit.account_id != wrapper.account_id {
@@ -466,7 +466,7 @@ fn print_summary(manifest: &RecoveryManifest, planned: &[restore::PlannedItem<'_
 
 /// What the list says about ITSELF, when it says anything (owner directive, 2026-08-19).
 ///
-/// ⛔ ONLY THE SEALED BLOCK IS READ. The `.nmtsmap` wrapper carries the same answers in plaintext,
+/// Only the sealed block is read. The `.nmtsmap` wrapper carries the same answers in plaintext,
 ///    and this program deliberately ignores them: anyone holding the file can edit that header, and
 ///    the fields worth printing are URLs — "here is where to download the program" taken from an
 ///    attacker-editable line is exactly the sentence not to print. What is shown here came out of
@@ -499,7 +499,7 @@ fn print_list_about(manifest: &RecoveryManifest, lang: Lang) {
     if let Some(url) = meta.spec_url.as_deref() {
         println!("{}", msg::LIST_SPEC.get(lang).replace("{url}", url));
     }
-    // ⚠ A disagreement is a READER problem, not a tampering signal — the document is one
+    // A disagreement is a READER problem, not a tampering signal — the document is one
     //   authenticated envelope. Saying it is what stops a person discovering it as a missing file.
     if let Some(claimed) = meta.totals.as_ref().and_then(|t| t.items) {
         let parsed = manifest.items.len() as u64;
@@ -607,7 +607,7 @@ fn do_restore(
         if !held_back.is_empty() && a.blobs_dir.is_none() {
             println!("  {}", msg::RECORDED_HELD_BACK_HINT.get(lang));
         }
-        // ⛔ Non-zero, always. A recovery that half worked and exited 0 is a recovery somebody's
+        // Non-zero, always. A recovery that half worked and exited 0 is a recovery somebody's
         //    script will report as a success.
         Ok(ExitCode::from(3))
     }
@@ -615,7 +615,7 @@ fn do_restore(
 
 /// The NMTS key, by whichever road the caller asked for.
 ///
-/// ⭐ ONE PLACE WHERE THE ROADS MEET, so nothing downstream knows there is more than one. A wallet
+/// One place where the roads meet, so nothing downstream knows there is more than one. A wallet
 ///    slot plus the signature that opens it yields the same [`AccountCode`] a typed key does, and
 ///    the list, the fetch, the decryption and the writing cannot tell them apart. `args.rs` refuses
 ///    both roads at once, so this is a choice already made by the time it is read here.
@@ -628,14 +628,14 @@ fn account_code(a: &args::Args, lang: Lang) -> Result<AccountCode, String> {
 
 /// Read the NMTS key: from a file if asked, otherwise from the terminal.
 ///
-/// ⛔ Terminal echo is turned off on every platform this program builds for, and if that fails the
+/// Terminal echo is turned off on every platform this program builds for, and if that fails the
 ///    person is TOLD rather than left to assume otherwise. Silently echoing a secret that the
 ///    caller believes is hidden is worse than echoing one they know is visible.
 pub(crate) fn read_account_code(
     code_file: Option<&Path>,
     lang: Lang,
 ) -> Result<AccountCode, String> {
-    // ⛔ `Zeroizing`, not `String`. What is in this variable is the NMTS key in the clear, and
+    // `Zeroizing`, not `String`. What is in this variable is the NMTS key in the clear, and
     //    a plain `String` leaves it in freed heap memory when it goes away — where a core dump or a
     //    swapped-out page outlives the run. `AccountCode` clears itself; this is the text on the
     //    way in, which used to be the uncovered half.

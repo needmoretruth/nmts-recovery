@@ -1,7 +1,7 @@
 //! Putting a restored file's recorded date back on it (`docs/RECOVERY-MANIFEST.md` §2.3).
 //!
 //! Moved out of `restore.rs` unchanged when Filecoin parts needed the room there (`check:size`).
-//! ⛔ The dates decide nothing: they are stamped after the file is complete and renamed into place,
+//! The dates decide nothing: they are stamped after the file is complete and renamed into place,
 //!    and a failure to stamp becomes a note, never a failed file.
 
 use std::fs;
@@ -100,7 +100,7 @@ mod tests {
 
     /// The date arithmetic, against values worked out by hand.
     ///
-    /// ⛔ Hand-computed on purpose. A test that built the expected number with the same expression
+    /// Hand-computed on purpose. A test that built the expected number with the same expression
     /// the function uses would agree with the function whatever either of them did.
     #[test]
     fn rfc3339_is_read_the_way_every_writer_spells_it() {

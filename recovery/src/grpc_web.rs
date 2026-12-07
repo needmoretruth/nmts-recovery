@@ -230,7 +230,7 @@ pub fn owned_page(message: &[u8]) -> Result<OwnedPage, String> {
 /// header lines (`grpc-status:0`). `header_status` is the `grpc-status` HTTP header, which a node
 /// sends instead of a trailer frame when it answers with an error and no message.
 ///
-/// ⛔ A MISSING STATUS IS NOT SUCCESS. An answer that ends without saying how it ended is one the
+/// A missing status is not success. An answer that ends without saying how it ended is one the
 ///    node did not finish, and "this address owns nothing" read off it would be a guess.
 pub fn split_answer(body: &[u8], header_status: Option<&str>) -> Result<Vec<u8>, String> {
     let mut at = 0usize;

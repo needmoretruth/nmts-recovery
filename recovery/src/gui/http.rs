@@ -8,7 +8,7 @@
 //! left is a request line, a handful of headers, and a body with a stated length — and that fits
 //! in one file a reader can check.
 //!
-//! # ⛔ Everything here is bounded before it is read
+//! # Everything here is bounded before it is read
 //! A malformed or hostile request must cost an error, never memory. The head is capped, the header
 //! count is capped, the body is capped and read to an exact stated length, and a socket that goes
 //! quiet mid-request times out. None of this is the security boundary — that is the token and the
@@ -33,7 +33,7 @@ pub const MAX_BODY: usize = 32 * 1024 * 1024;
 
 /// The largest body accepted on every other route.
 ///
-/// ⛔ THE NUMBER IS NOT "WHAT COULD A LEGITIMATE REQUEST CARRY" (2026-08-20). Every other route
+/// The number is not "what could a legitimate request carry" (2026-08-20). Every other route
 /// takes a short JSON object or nothing, and the checks that decide whether the caller may speak at
 /// all live in `mod.rs`. So the question this constant answers is what somebody who is *about to be
 /// refused* can make this program hold. 8 KiB is roomier than any of those routes needs and
@@ -45,7 +45,7 @@ const DOCUMENT_PATH: &str = "/api/map";
 
 /// Everything before the body: what was asked for, and by whom.
 ///
-/// ⛔ IT IS A SEPARATE TYPE SO THE BODY CAN BE REFUSED WITHOUT BEING READ (2026-08-20). The head
+/// It is a separate type so the body can be refused without being read (2026-08-20). The head
 /// carries every value the `Host` check and the token check need. Reading it first means a caller
 /// who is about to be told 403 never gets to decide how many bytes this program waits for or holds.
 pub struct Head {
@@ -87,7 +87,7 @@ impl Head {
 
 /// Read one request's head from `stream`, and hand back the reader positioned at its body.
 ///
-/// ⛔ The body is NOT read here. See [`Head`].
+/// The body is NOT read here. See [`Head`].
 pub fn read_head(stream: &TcpStream) -> Result<(Head, BufReader<TcpStream>), String> {
     let mut reader = BufReader::new(stream.try_clone().map_err(|e| e.to_string())?);
 
@@ -143,7 +143,7 @@ pub fn read_head(stream: &TcpStream) -> Result<(Head, BufReader<TcpStream>), Str
             _ => {}
         }
     }
-    // ⛔ Running out of header slots is not the end of the head. Carrying on would start reading
+    // Running out of header slots is not the end of the head. Carrying on would start reading
     //    the caller's remaining HEADERS as the body — which is how a request gets to mean one
     //    thing to the parser and another to whoever wrote it.
     if !head_ended {
@@ -169,7 +169,7 @@ pub fn read_body(head: Head, reader: &mut BufReader<TcpStream>) -> Result<Reques
     let stated = head.content_length;
     let mut body = Vec::new();
     if stated > 0 {
-        // ⛔ NOT `vec![0u8; stated]`. That number is the caller's claim; turning it into memory
+        // NOT `vec![0u8; stated]`. That number is the caller's claim; turning it into memory
         //    before a single byte has arrived hands anyone who can open a socket the right to make
         //    this program hold that much for the length of the read timeout. Reading it in grows
         //    with what actually arrives, and the cap above is what stops it.
@@ -299,7 +299,7 @@ mod tests {
         assert_eq!(req("a=1&t=x%2Dy").query_param("t").as_deref(), Some("x-y"));
     }
 
-    /// ⛔ An empty value must not read as a present one. `?t=` is what a broken link looks like,
+    /// An empty value must not read as a present one. `?t=` is what a broken link looks like,
     ///    and answering it as though a token had been supplied would make the gate optional.
     #[test]
     fn an_empty_or_missing_value_is_not_a_value() {

@@ -1,6 +1,6 @@
 //! The gRPC-web wire, held to bytes the SDK the product itself uses produced.
 //!
-//! ⛔ THE FIXTURES ARE NOT WRITTEN BY HAND. Each hex string below is what `@mysten/sui` 2.37.0's
+//! The fixtures are not written by hand. Each hex string below is what `@mysten/sui` 2.37.0's
 //! generated message types (`GrpcTypes.ListOwnedObjectsRequest` / `…Response`, `toBinary`) wrote
 //! for the values beside it, on 2026-10-21. A hand-written fixture would only prove this file
 //! agrees with itself; these prove it agrees with the encoder every other NMTS program runs.
@@ -59,7 +59,7 @@ fn an_empty_message_is_an_empty_last_page() {
     assert_eq!(owned_page(&[]).expect("empty parses"), OwnedPage::default());
 }
 
-/// ⛔ The byte order and the offset are the whole test. A wrong offset or a big-endian reading
+/// The byte order and the offset are the whole test. A wrong offset or a big-endian reading
 /// produces a perfectly well-formed blob id that does not exist, and the failure it causes is
 /// "your files are not there". 36 = the object's UID (32) + `registered_epoch: u32` (4).
 #[test]
@@ -114,7 +114,7 @@ fn a_status_the_node_sends_is_its_answer_and_is_said_as_one() {
     );
 }
 
-/// ⛔ An answer that never says how it ended is one the node did not finish. Reading "this
+/// An answer that never says how it ended is one the node did not finish. Reading "this
 /// address owns nothing" off it would be a guess, so it is refused.
 #[test]
 fn an_answer_without_a_status_is_refused() {

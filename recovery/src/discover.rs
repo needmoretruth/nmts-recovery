@@ -34,20 +34,20 @@ use crate::grpc_web;
 
 /// Sui nodes tried when the caller names none, in order — asked over gRPC-web (`grpc_web.rs`).
 ///
-/// ⭐ 2026-10-21 — A NEW LIST, BECAUSE THE PROTOCOL CHANGED. Sui removed JSON-RPC from its node
+/// 2026-10-21 — a new list, because the protocol changed. Sui removed JSON-RPC from its node
 /// software in October 2026, and every host that stood here answered only JSON-RPC (both testnet
 /// ones were already gone that morning). The four below answered the gRPC question this tool asks,
 /// `StateService/ListOwnedObjects`, the same day — the same four the NMTS web app and command-line
 /// tool use, two operators per network (Suiscan and Mysten Labs). `--rpc` replaces the whole list.
 ///
-/// ⛔ WHAT THE ORDER ACTUALLY DOES — read this before adding to it. [`owned_blob_ids`] returns
+/// What the order actually does — read this before adding to it. [`owned_blob_ids`] returns
 /// the FIRST host that answers at all, so the list is a failover chain, not a sweep across
 /// networks: the testnet hosts are only ever asked when every mainnet host is unreachable. An
 /// account created before the 2026-08-02 mainnet cutover therefore needs `--rpc` naming a testnet
 /// node. Saying so here because the sentence that used to stand in this place claimed the
 /// opposite.
 ///
-/// ⭐ 2026-11-10 — two more mainnet operators after those two, the same ones the web app and the
+/// 2026-11-10 — two more mainnet operators after those two, the same ones the web app and the
 /// command-line tool added that day: 01NODE and PublicNode (Allnodes, its gRPC-web door). Each
 /// answered `ListOwnedObjects` over gRPC-web, so a recovery still finds its list when the first
 /// two are down.
@@ -130,13 +130,13 @@ impl<'a> Candidate<'a> {
 
 /// True when `candidate` should replace `current`.
 ///
-/// ⛔ THE TIE IS THE POINT. `seq` decides, and it usually differs. When it
+/// The tie is the point. `seq` decides, and it usually differs. When it
 /// does NOT, the account wrote the same number twice — which happens because the browser picks
 /// "stored seq + 1" and the call that stores it can fail without stopping anything. Two patches
 /// then carry one `seq`, and the later of them describes MORE files. Comparing with `>` alone kept
 /// whichever the RPC listed first: about half the time the older one.
 ///
-/// ⚠ `generated_at` is a clock, and clocks lie — which is why it is never allowed to override
+/// `generated_at` is a clock, and clocks lie — which is why it is never allowed to override
 /// `seq`, and only ever separates two documents the account itself failed to order.
 pub(crate) fn supersedes(candidate: Candidate<'_>, current: Candidate<'_>) -> bool {
     if candidate.seq != current.seq {
@@ -212,7 +212,7 @@ pub fn find(
             // Highest `seq` wins — never the newest chain timestamp. Devices' clocks lie, and the
             // sequence is the one ordering the account itself asserted.
             //
-            // ⛔ BUT A TIE IS NOT A COIN FLIP. `seq` is chosen by the
+            // But a tie is not a coin flip. `seq` is chosen by the
             //    browser as "the account's stored seq + 1", and the call that tells the server
             //    about it can fail — the browser logs that and carries on. The next upload then
             //    picks the SAME number for a list that describes MORE files. Two patches, one
@@ -388,7 +388,7 @@ fn fetch_patch(
                     any_answered = true;
                     continue;
                 }
-                // ⛔ A BLOB THAT IS A FILE OF ITS OWN IS THE EXPECTED CASE, NOT A FAILURE. Most
+                // A blob that is a file of its own is the expected case, not a failure. Most
                 //    accounts keep large files as plain blobs, and the aggregator answers a patch
                 //    question about one with a 500 that says the blob is not a quilt. Said as a
                 //    warning, it reads as "recovery failed" while the list was found next door.
@@ -455,7 +455,7 @@ mod tests {
         }
     }
 
-    /// ⛔ This is the whole reason for the rule. The browser picks `seq` as "the sequence the
+    /// This is the whole reason for the rule. The browser picks `seq` as "the sequence the
     /// server knows, plus one", and the call that tells the server about it can fail without
     /// stopping anything. The next upload then reuses that number for a list describing MORE
     /// files. Comparing with `>` alone kept whichever the RPC listed first — about half the time
@@ -472,7 +472,7 @@ mod tests {
         ));
     }
 
-    /// ⛔ The other side of the same rule: a clock NEVER beats a sequence. Devices' clocks lie,
+    /// The other side of the same rule: a clock NEVER beats a sequence. Devices' clocks lie,
     /// and the sequence is the ordering the account itself asserted.
     #[test]
     fn a_newer_clock_never_beats_a_higher_sequence() {
@@ -509,7 +509,7 @@ mod tests {
     /// The one live check of the gRPC-web question: a mainnet address known to own Walrus blobs, asked
     /// of each default mainnet host on its own. READ-ONLY — it lists objects and spends nothing.
     ///
-    /// ⭐ The expected id was read the other way on 2026-10-21: the node's JSON rendering of the same
+    /// The expected id was read the other way on 2026-10-21: the node's JSON rendering of the same
     /// object gave the decimal `blob_id`, converted with the little-endian rule Walrus uses. Agreeing
     /// with it proves the BCS offset and the byte order against data nobody wrote for this test.
     #[test]
@@ -584,7 +584,7 @@ mod tests {
 
     #[test]
     fn a_blob_that_is_not_a_quilt_is_skipped_without_a_problem() {
-        // ⛔ Most accounts keep large files as blobs of their own. Asking one of them for the list
+        // Most accounts keep large files as blobs of their own. Asking one of them for the list
         //    is the expected case, and somebody recovering files reads a warning as a failure.
         let agg = aggregator_answering(500, NOT_A_QUILT);
         assert_eq!(fetch_patch(&http_agent(), &[agg], "Q", "name"), Ok(None));
@@ -598,8 +598,12 @@ mod tests {
 
     #[test]
     fn an_aggregator_that_fails_is_still_said() {
-        let agg = aggregator_answering(500, r#"{"error":{"code":500,"message":"failed to read enough slivers"}}"#);
-        let said = fetch_patch(&http_agent(), &[agg], "Q", "name").expect_err("a real failure went unsaid");
+        let agg = aggregator_answering(
+            500,
+            r#"{"error":{"code":500,"message":"failed to read enough slivers"}}"#,
+        );
+        let said = fetch_patch(&http_agent(), &[agg], "Q", "name")
+            .expect_err("a real failure went unsaid");
         assert!(said.contains("answered 500"), "{said}");
     }
 }

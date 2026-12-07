@@ -13,7 +13,7 @@
 //! `suiprivkey1…` form a wallet app imports — are done here against fixtures taken from the
 //! library the product itself uses (`tests/derive.rs`).
 //!
-//! # ⛔ Secrets are printed only when asked for twice
+//! # Secrets are printed only when asked for twice
 //! `--derive` prints the public half: account id, fingerprint, public codes, wallet addresses. A
 //! person checking "is this the right account?" should not have their wallet's private key land in
 //! their terminal scrollback as a side effect. `--secrets` adds the private keys, behind a warning.
@@ -24,6 +24,7 @@ use bech32::{Bech32, Hrp};
 use blake2::digest::consts::U32;
 use blake2::{Blake2b, Digest as Blake2Digest};
 use ed25519_dalek::SigningKey;
+use nmts_crypto::kdf::share_seeds_from_root;
 use nmts_crypto::kdf::DerivedKeys;
 use nmts_crypto::share;
 use sha2::{Digest as ShaDigest, Sha256};
@@ -51,7 +52,7 @@ pub struct Wallet {
     pub secret: Option<String>,
 }
 
-/// One public code the NMTS key derives (NCF-3 §5.9).
+/// One public code the NMTS key derives (NCF-4 §5.1).
 pub struct PublicCode {
     /// The identity's number. 0 is the code every account has from the start.
     pub index: u32,
@@ -72,7 +73,7 @@ pub const AI_ACCOUNTS_PER_LEVEL: u32 = 3;
 
 /// Every AI account's NMTS key under `keys`, `depth` levels down (NCF-3 §1.5).
 ///
-/// ⛔ Why a recovery tool computes these. The keys are EXPANDED from the account above them, not
+/// Why a recovery tool computes these. The keys are EXPANDED from the account above them, not
 /// drawn from randomness, so the top key is the only thing that has to survive — and this walk is
 /// what turns it back into the whole tree with no network and no NMTS. Each level costs one full
 /// Argon2id pass per account, because a child's own root comes from its own key like anybody's.
@@ -123,7 +124,7 @@ pub struct Derived {
 
 /// Walk the derivation and collect what it produced.
 ///
-/// ⚠ Public code `N` needs both identity `N`'s own signing seed AND the number: the number is part
+/// Public code `N` needs both identity `N`'s own signing seed AND the number: the number is part
 ///   of the root the address fingerprints, so seed and number together name one code.
 pub fn from_keys(
     keys: &DerivedKeys,
@@ -135,7 +136,11 @@ pub fn from_keys(
     let public_codes = (0..public_code_count)
         .map(|index| PublicCode {
             index,
-            code: share::address_at(&keys.share_seeds_for(index).sig, index).display(),
+            code: share::address_at(
+                &share_seeds_from_root(&keys.share_id_root, index).sig,
+                index,
+            )
+            .display(),
         })
         .collect();
     let wallets = (0..wallet_count)
@@ -159,7 +164,7 @@ pub fn from_keys(
 
 /// The short form of an account id a person can read out loud to check two devices match.
 ///
-/// ⛔ SHA-256 over the base64url STRING, not over the 16 raw bytes. That is what the browser
+/// SHA-256 over the base64url STRING, not over the 16 raw bytes. That is what the browser
 /// hashes, and a fingerprint that disagreed with the one printed on a recovery kit would send
 /// somebody looking for a second account they do not have.
 pub fn fingerprint(account_id: &str) -> String {
@@ -206,7 +211,7 @@ pub fn evm_line(w: &Wallet, lang: Lang) -> String {
 
 /// EVM wallet `index`'s private key as `0x` + 64 hex — the form every EVM wallet imports.
 ///
-/// ⛔ Printed only for `--export-evm-key`, after [`msg::EVM_KEY_WARNING`], the way the Sui keys are
+/// Printed only for `--export-evm-key`, after [`msg::EVM_KEY_WARNING`], the way the Sui keys are
 ///    printed only for `--secrets`, after theirs. Cleared from memory when the caller drops it.
 pub fn evm_private_key_hex(keys: &DerivedKeys, index: u32) -> Zeroizing<String> {
     let key = keys.evm_key_for(index);
@@ -231,7 +236,7 @@ pub fn sui_secret_key(seed: &[u8; 32]) -> String {
 mod tests {
     use super::*;
 
-    /// ⛔ Fixtures taken from the library the PRODUCT uses to make these values. If this file and
+    /// Fixtures taken from the library the PRODUCT uses to make these values. If this file and
     ///    the browser ever disagree, a person following this program would fund the wrong address
     ///    or import a key that is not theirs — and nothing else in the program would notice.
     const CASES: [(&str, &str, &str); 3] = [
@@ -280,7 +285,7 @@ mod tests {
         }
     }
 
-    /// ⛔ The EVM wallet a recovery prints is the one the product derives: account `all_zero` of
+    /// The EVM wallet a recovery prints is the one the product derives: account `all_zero` of
     ///    `crypto/tests/vectors/ncf3-evm.json`, written by an independent implementation and checked
     ///    against viem there. A mismatch would hand somebody an address that is not theirs to fund.
     #[test]
@@ -321,7 +326,7 @@ mod tests {
         );
     }
 
-    /// ⛔ Secrets appear only when asked for. A default that printed private keys would put them in
+    /// Secrets appear only when asked for. A default that printed private keys would put them in
     ///    the scrollback of everyone who ran this to check an account id.
     #[test]
     fn private_keys_are_absent_unless_asked_for() {
@@ -383,7 +388,7 @@ mod tests {
     /// Code 0 is the code the account has always had, and every number is a different code that
     /// the same key gives back unchanged — the tool is only useful if it prints what the product made.
     #[test]
-    fn public_codes_start_at_the_old_code_and_each_number_is_its_own() {
+    fn public_codes_start_at_code_zero_and_each_number_is_its_own() {
         let keys = nmts_crypto::kdf::derive(&nmts_crypto::codes::AccountCode::generate()).unwrap();
         let first = from_keys(&keys, 1, 3, false);
         let codes: Vec<&str> = first.public_codes.iter().map(|p| p.code.as_str()).collect();
@@ -397,7 +402,7 @@ mod tests {
         );
         assert_eq!(
             codes[0],
-            share::address_for(&keys.share_sig_seed).display(),
+            share::address_at(&share_seeds_from_root(&keys.share_id_root, 0).sig, 0).display(),
             "code 0 moved"
         );
         assert_ne!(codes[0], codes[1]);

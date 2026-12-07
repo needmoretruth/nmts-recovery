@@ -8,7 +8,7 @@
 //! no key, opens no blob, and writes no file. If this whole module were deleted, nothing about what
 //! a recovery *is* would change.
 //!
-//! # ⛔ The NMTS key is typed in the terminal, never in the browser
+//! # The NMTS key is typed in the terminal, never in the browser
 //! This is the one rule that shapes everything else here. A browser is the largest attack surface
 //! on a personal machine: extensions can read any page's contents, password managers offer to
 //! remember what looks like a credential, and form values outlive the tab. The NMTS key is the
@@ -28,7 +28,7 @@
 //!    server's own is refused outright, so another page cannot read an answer even if it guessed
 //!    the token.
 //!
-//! # ⛔ The page is served, not opened from disk
+//! # The page is served, not opened from disk
 //! `gui/index.html` is in the repository to be read, and `--write-gui` writes a copy out. Opening
 //! that copy directly does nothing on purpose: a page loaded from `file://` has no origin this
 //! server could tell apart from any other page loaded from `file://`, so admitting it would mean
@@ -297,11 +297,11 @@ fn open_map(shared: &Arc<Mutex<Session>>, name: &str, text: &str, a: &Args) {
         s.map_name = None;
     };
 
-    // ⛔ A KIT MUST NOT BE OPENED HERE, EVER — and if one arrives, say why rather than calling it
+    // A kit must not be opened here, ever — and if one arrives, say why rather than calling it
     //    a broken list. A kit carries the NMTS key in the clear; the page is told to refuse one
     //    before it reads the file, so reaching this line means that check was bypassed or the text
     //    came from somewhere else. Either way the answer is the terminal, not this window.
-    //    ⛔ DO NOT "add kit support" here to make the GUI accept the one-file artefact. The reason
+    //    Do not "add kit support" here to make the GUI accept the one-file artefact. The reason
     //    the terminal asks for the key is that a browser is the wrong place for it, and that does
     //    not change because the code arrives inside a file instead of a text box.
     if crate::kitfile::looks_like_kit(text) {
@@ -335,7 +335,7 @@ fn open_map(shared: &Arc<Mutex<Session>>, name: &str, text: &str, a: &Args) {
         s.account_id = Some(wrapper.account_id.clone());
     }
 
-    // ⛔ The lock is NOT held across the prompt. Reading a line from a terminal can take as long as
+    // The lock is NOT held across the prompt. Reading a line from a terminal can take as long as
     //    a person takes, and the page polls throughout — holding it here would freeze the window
     //    that is telling them to type.
     println!("\n{}", msg::GUI_ASK_IN_TERMINAL.get(lang));
@@ -467,7 +467,7 @@ fn handle(
     let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
     let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
 
-    // ⛔ THE HEAD ONLY. The body is read further down, after the caller has been let in — a caller
+    // The head only. The body is read further down, after the caller has been let in — a caller
     //    who is about to be refused must not get to choose how many bytes this program waits for.
     let (head, mut reader) = match http::read_head(&stream) {
         Ok(r) => r,
@@ -483,7 +483,7 @@ fn handle(
         }
     };
 
-    // ⛔ FIRST, BEFORE ANYTHING ELSE. A hostname that resolves to 127.0.0.1 is how a page on the
+    // First, before anything else. A hostname that resolves to 127.0.0.1 is how a page on the
     //    internet reaches a port on this machine; the socket looks local because it is local. The
     //    only thing that tells the two apart is what the client asked for by name.
     let expect_host = format!("127.0.0.1:{port}");
@@ -548,7 +548,7 @@ fn handle(
 
 /// One refusal, worded one way, for every reason a request can be refused.
 ///
-/// ⛔ It does not say which check failed. A caller that learns "the host was wrong, the token was
+/// It does not say which check failed. A caller that learns "the host was wrong, the token was
 ///    fine" has been handed the token's validity as an oracle.
 fn deny(stream: &mut TcpStream) {
     let _ = http::respond(
@@ -739,12 +739,12 @@ fn run_restore(
     let held_back = endpoints.held_back.clone();
     let source: Box<dyn BlobSource> = match &a.blobs_dir {
         Some(dir) => Box::new(DirSource::new(dir)),
-        // ⛔ The SAME decision the terminal makes, from the same function: which endpoints to ask
+        // The SAME decision the terminal makes, from the same function: which endpoints to ask
         //    now depends on what the sealed list says about its chain (owner directive, 2026-08-19), and a second copy
         //    of that rule here is how one door learns something the other never does.
         None => Box::new(HttpSource::new(endpoints.use_now)),
     };
-    // ⛔ Said in the window too. The flag that lifts it is a TERMINAL flag — this window has no
+    // Said in the window too. The flag that lifts it is a TERMINAL flag — this window has no
     //    control that turns it on, because turning it on is a decision about who learns you are
     //    recovering, and that belongs at the place the person typed the command.
     if !held_back.is_empty() && a.blobs_dir.is_none() {
@@ -807,7 +807,7 @@ fn run_restore(
 
 /// Take the session lock, and keep going even if a thread died holding it.
 ///
-/// ⛔ The usual advice — treat a poisoned lock as fatal — is the wrong trade here. What is behind
+/// The usual advice — treat a poisoned lock as fatal — is the wrong trade here. What is behind
 ///    this lock is a picture of what is happening, not an invariant anything depends on; a panic in
 ///    one request thread must not turn the control window into a page that answers nothing while
 ///    the person is halfway through getting their files back. The recovery itself is guarded by the
@@ -888,7 +888,7 @@ pub fn write_page(to: &Path) -> Result<(), String> {
 
 /// The page handed to the desktop to open, which does nothing but go to `url`.
 ///
-/// ⛔ WHY THIS FILE EXISTS AT ALL (2026-08-20). The control address carries the session token, and
+/// Why this file exists at all (2026-08-20). The control address carries the session token, and
 /// handing it to `xdg-open` / `open` / `start` puts it in a COMMAND LINE. On Linux
 /// `/proc/<pid>/cmdline` is world-readable, so every other account on the machine can read it — and
 /// whoever holds the token can ask this program for the whole file index and tell it to write the
@@ -899,7 +899,7 @@ pub fn write_page(to: &Path) -> Result<(), String> {
 /// created with owner-only permission and an unguessable name, and the token reaches the browser
 /// over the redirect rather than through anyone's process list.
 ///
-/// ⚠ WHAT THIS DOES NOT FIX: the browser's own process may keep the address in ITS command line
+/// What this does not fix: the browser's own process may keep the address in ITS command line
 /// once it follows the redirect — that is the browser's doing and outside this program. What it
 /// removes is the window before that, and the launcher chain (`xdg-open` is a shell script that
 /// execs several helpers), which is where a poller actually wins.
@@ -915,7 +915,7 @@ fn launch_page(url: &str) -> String {
 
 /// Write [`launch_page`] somewhere only this user can read it, and return the path.
 ///
-/// ⛔ THE NAME IS RANDOM AND THE FILE MUST NOT ALREADY EXIST. A predictable path in a shared
+/// The name is random and the file must not already exist. A predictable path in a shared
 /// temporary directory is the oldest local attack there is: another account pre-creates it as a
 /// symlink and the write lands somewhere else. `create_new` makes an existing path an error rather
 /// than something to follow.
@@ -942,7 +942,7 @@ fn write_launch_page(url: &str) -> Result<PathBuf, String> {
 
 /// Ask the desktop to open the address. Best effort — the address is printed either way.
 ///
-/// ⛔ The desktop is handed a FILE PATH, not the address: the address carries the session token and
+/// The desktop is handed a FILE PATH, not the address: the address carries the session token and
 /// a command line is public on this machine. See [`write_launch_page`]. If the file cannot be
 /// written we do NOT fall back to passing the URL — the person has it in their terminal, and a
 /// quiet fallback would put the token back in the process list on exactly the systems where writing
@@ -969,7 +969,7 @@ fn open_in_browser(url: &str) -> bool {
 fn hand_to_desktop(url: &str) -> bool {
     use std::process::{Command, Stdio};
     let mut command = if cfg!(target_os = "windows") {
-        // ⚠ `cmd.exe` re-parses its own command line, so this is only safe because of what the URL
+        // `cmd.exe` re-parses its own command line, so this is only safe because of what the URL
         //    can contain: a fixed scheme, a fixed loopback address, a decimal port, and a token
         //    drawn from the base64url alphabet. No `&`, no `%`, no `^`, nothing `cmd` treats as
         //    syntax. If the address this program prints ever gains a variable part, this is the
@@ -1001,7 +1001,7 @@ fn hand_to_desktop(url: &str) -> bool {
 mod tests {
     use super::*;
 
-    /// ⛔ The launch file is how the session token stops being visible to every other account on
+    /// The launch file is how the session token stops being visible to every other account on
     ///    this machine. Three things make that true, and all three are checked here.
     #[test]
     fn the_launch_file_is_private_unguessable_and_carries_the_address() {
@@ -1054,7 +1054,7 @@ mod tests {
         assert!(!constant_time_eq("abc", "abcd"));
     }
 
-    /// ⛔ Two empty strings are equal, and if that counted as a match then a request with no token
+    /// Two empty strings are equal, and if that counted as a match then a request with no token
     ///    would be admitted whenever the token was somehow empty. The gate must have no such case.
     #[test]
     fn nothing_is_never_a_matching_token() {
@@ -1069,17 +1069,17 @@ mod tests {
         assert!(PAGE.contains("</html>"), "the page is truncated");
     }
 
-    /// ⛔ THE PAGE MUST NOT READ A CHOSEN FILE WHOLE BEFORE IT KNOWS WHAT THE FILE IS.
+    /// The page must not read a chosen file whole before it knows what the file is.
     ///
     /// A recovery kit is a text file with the NMTS key written in it, and the rule this whole
     /// program is built around is that the key is typed in the terminal and never goes near a
     /// browser. Until 2026-08-20 the picker read whatever was chosen, whole, and posted it here —
     /// so choosing a kit put the key through the browser and only then got a refusal.
     ///
-    /// ⚠ This is a check on HOW THE PAGE IS WRITTEN, which is normally the weakest kind of test.
+    /// This is a check on HOW THE PAGE IS WRITTEN, which is normally the weakest kind of test.
     /// It is here because the page is JavaScript that no test in this crate can execute, and
     /// because what must not happen is the ABSENCE of a guard: there is one whole-file read, and
-    /// it must sit downstream of the bounded head check. Delete the guard and this goes red.
+    /// it must sit downstream of the bounded head check. Delete the guard and this fails.
     #[test]
     fn the_page_checks_a_bounded_head_before_it_reads_a_file_whole() {
         let guard = PAGE

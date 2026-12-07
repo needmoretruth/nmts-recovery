@@ -7,14 +7,14 @@
 //! `curl` — `--print-fetch-plan` prints the exact commands — and hand it a folder. Everything
 //! after the bytes arrive is identical either way, so the paranoid path is not a lesser one.
 //!
-//! # ⛔ Bytes are handed over as a STREAM, never as a buffer
+//! # Bytes are handed over as a STREAM, never as a buffer
 //! A part of a large file is up to 1 GiB, and the
 //! machine somebody rescues a drive onto is not chosen for its memory. So a source opens a reader
 //! and the caller pulls from it; nothing here ever holds a whole part. That is also why the API
 //! takes a callback rather than returning a reader — the HTTP body borrows its response, and the
 //! shape that keeps the borrow honest is the shape that keeps the memory flat.
 //!
-//! # ⛔ A response is bounded before it is read
+//! # A response is bounded before it is read
 //! The list states each part's plaintext length, and NCF-3 fixes the framing overhead, so the
 //! ciphertext's exact length is known BEFORE the request goes out. Reading is capped at that
 //! figure plus a small margin: an aggregator that answers a 3 KB request with an endless stream
@@ -43,15 +43,15 @@ const LENGTH_SLACK: u64 = 4096;
 
 /// The aggregators tried when the caller names none.
 ///
-/// ⚠ BOTH NETWORKS ARE LISTED because a blob id does not say which chain issued it. Live NMTS data
+/// Both networks are listed because a blob id does not say which chain issued it. Live NMTS data
 /// is on mainnet, so mainnet is tried first and testnet follows, which keeps a list from before the
 /// 2026-08-02 cutover resolving. A blob id that belongs to neither simply 404s on both.
 ///
-/// ⭐ A LIST CAN NOW SAY WHICH CHAIN IT MEANS (`meta.storage.chain`) — this comment used
+/// A list can now say which chain it means (`meta.storage.chain`) — this comment used
 /// to end with *"the real fix is a field in the next list version"*, and that is the field. When it
 /// is there, [`aggregators_for_chain`] puts the right endpoint first and the guessing stops. The
 /// order below is what happens when it is not.
-/// ⭐ 2026-09-22 — a SECOND endpoint per chain, from the canonical operator registry
+/// 2026-09-22 — a SECOND endpoint per chain, from the canonical operator registry
 /// (<https://docs.wal.app/operators.json>), each probed `GET /v1/api` → 200 the same day. One
 /// endpoint per chain meant "that host is down" and "the blob is gone" were the same outcome, which
 /// is the worst thing this program can get wrong. The chain-named host of each pair stays FIRST, so
@@ -76,11 +76,11 @@ pub struct Endpoints {
 ///
 /// # What is trusted here, and why that is safe
 /// `chain` comes out of the SEALED document, and the bytes fetched are authenticated against the
-/// file key regardless, so a wrong chain name costs a failed fetch and nothing else. ⛔ The
+/// file key regardless, so a wrong chain name costs a failed fetch and nothing else. The
 /// plaintext wrapper's own self-description is NOT used for this, or for anything else the program
 /// acts on: anyone holding the file can edit it (`mapfile.rs`).
 ///
-/// # ⛔ Why `recorded` is HELD BACK by default (2026-08-20)
+/// # Why `recorded` is HELD BACK by default (2026-08-20)
 /// It used to be appended and contacted automatically, on the argument that the sealed document was
 /// "written by whoever holds the NMTS key". **That argument died when the recovery kit started
 /// carrying the NMTS key**: a kit handed to somebody is a document its author sealed with
@@ -130,7 +130,7 @@ fn built_in_for_chain(chain: Option<&str>) -> Vec<String> {
 
 /// Which endpoints to read from, for one run — **the one place that decides it.**
 ///
-/// ⛔ It is a function rather than two similar blocks because there are two doors into a restore:
+/// It is a function rather than two similar blocks because there are two doors into a restore:
 /// the terminal and the control window. When the same decision was written at both, only one of
 /// them would have learned that a list can now name its chain, and the other would have gone on
 /// guessing while every test passed. A single source is only a single source when nothing is
@@ -309,7 +309,7 @@ pub enum SourceError {
     Unavailable(String),
     /// The bytes arrived and the caller rejected them (a bad header, a failed tag, a disk error).
     ///
-    /// ⛔ Kept separate from `Unavailable` because it decides whether to try the next aggregator.
+    /// Kept separate from `Unavailable` because it decides whether to try the next aggregator.
     ///    Re-fetching after the caller has already begun writing would restart a part halfway
     ///    through and quietly concatenate two attempts.
     Consumer(String),
@@ -470,14 +470,14 @@ mod tests {
         }
     }
 
-    /// ⭐ The list now says which chain it means, and the guessing stops (owner directive, 2026-08-19).
+    /// The list now says which chain it means, and the guessing stops (owner directive, 2026-08-19).
     #[test]
     fn the_chain_the_list_names_is_asked_first() {
         let testnet = aggregators_for_chain(Some("testnet"), &[]);
         assert!(testnet[0].contains("walrus-testnet"), "{testnet:?}");
         let mainnet = aggregators_for_chain(Some("mainnet"), &[]);
         assert!(mainnet[0].contains("walrus-mainnet"), "{mainnet:?}");
-        // ⛔ And the other one is still THERE. A list that names its chain wrongly — an old build,
+        // And the other one is still THERE. A list that names its chain wrongly — an old build,
         //    a hand-edited document — must cost an extra request, not the recovery.
         assert_eq!(testnet.len(), DEFAULT_AGGREGATORS.len());
         assert!(testnet.iter().any(|e| e.contains("walrus-mainnet")));
@@ -523,7 +523,7 @@ mod tests {
         );
     }
 
-    /// ⛔ An endpoint the person named wins outright — including over the list's own chain.
+    /// An endpoint the person named wins outright — including over the list's own chain.
     #[test]
     fn an_explicit_aggregator_beats_everything_the_list_says() {
         let named = vec!["https://mine.example".to_string()];
@@ -555,7 +555,7 @@ mod tests {
         );
     }
 
-    /// ⛔ A HOST THE FILE NAMED IS NOT CONTACTED UNTIL SOMEBODY ASKS FOR IT.
+    /// A host the file named is not contacted until somebody asks for it.
     ///
     /// The document is sealed, but a recovery kit carries the NMTS key, so a kit somebody hands
     /// you was sealed by them — this list of hosts included. Contacting one is a beacon whether or
@@ -616,7 +616,7 @@ mod tests {
         );
     }
 
-    /// ⛔ An id is not trusted to be URL-safe. If it ever stops being, a `?` in it must not turn
+    /// An id is not trusted to be URL-safe. If it ever stops being, a `?` in it must not turn
     ///    the rest of the path into a query string.
     #[test]
     fn an_id_cannot_rewrite_the_request_path() {
@@ -677,7 +677,7 @@ mod tests {
         assert!(served.is_ok() && got == b"sealed");
     }
 
-    /// ⛔ The distinction the failover depends on: bytes that arrived and were rejected must not
+    /// The distinction the failover depends on: bytes that arrived and were rejected must not
     ///    send the program to the next aggregator with a half-written file already on disk.
     #[test]
     fn a_rejection_by_the_caller_is_not_an_availability_failure() {

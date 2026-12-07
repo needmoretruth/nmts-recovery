@@ -4,7 +4,7 @@
 //! fields this program acts on are read; the rest
 //! (`note`, `generated_at`) are for the person who finds the file, not for the parser.
 //!
-//! # ⛔ `note` is `string` in wrapper v1 and `string[]` in v2, and this parser ignores it
+//! # `note` is `string` in wrapper v1 and `string[]` in v2, and this parser ignores it
 //! Reading it would mean modelling that difference for a field nothing here uses. Ignoring it is
 //! what lets one parser read both versions with no branch — and there is no third option worth
 //! having, because a wrapper whose `note` failed to parse must still surrender its `sealed` field.
@@ -30,7 +30,7 @@ pub const MAX_WRAPPER_VERSION: u64 = 2;
 /// without touching the shell. The check is here rather than in the crypto crate because refusing
 /// early means the NMTS key is never even asked for on a list this build cannot use.
 ///
-/// ⭐ Taken FROM the crypto crate rather than written out again (2026-08-18). It had been left at
+/// Taken FROM the crypto crate rather than written out again (2026-08-18). It had been left at
 /// `2` while the document format reached 3, so this build would have refused a list it could read
 /// every byte of. Reading the number from the one crate that defines the document means the two
 /// can no longer disagree — and the refusal keeps its point, because a list written by a NEWER
@@ -61,11 +61,11 @@ pub struct MapFile {
     /// download". Refusing with "this list is newer than this program" leaves them to work that
     /// out; refusing with a number they can go and get does not.
     ///
-    /// ⚠ It is a CLAIM, not a check. This build never compares it against itself — the refusal is
+    /// It is a CLAIM, not a check. This build never compares it against itself — the refusal is
     /// decided by `nrm`, which is about capability — it only repeats it back so the sentence is
     /// actionable. A claim is all it can be: the writer is naming a version of a DIFFERENT program.
     ///
-    /// ⛔ And it does not make an old build work. Knowing you need 0.2.0 does not help if 0.2.0
+    /// And it does not make an old build work. Knowing you need 0.2.0 does not help if 0.2.0
     /// does not exist yet, which is why the program still ships before a format is switched on.
     #[serde(default)]
     pub min_tool: Option<String>,
@@ -113,7 +113,7 @@ pub fn parse(text: &str) -> Result<MapFile, MapFileError> {
 
 /// The sentence a person reads when a list is ahead of this build.
 ///
-/// ⛔ Written HERE, once, because two callers needed it — the terminal and the control window —
+/// Written HERE, once, because two callers needed it — the terminal and the control window —
 /// and a refusal that says two different things depending on which door you came in is a refusal
 /// nobody can be told to look up. It also sits next to the two ceilings it quotes.
 pub fn too_new_sentence(
@@ -176,10 +176,10 @@ mod tests {
         assert!(matches!(parse(&empty), Err(MapFileError::NotAMap(_))));
     }
 
-    /// ⛔ A future format is refused, not guessed at. Reading a newer wrapper as if it were this
+    /// A future format is refused, not guessed at. Reading a newer wrapper as if it were this
     ///    one is how a recovery produces files that look right and are not.
     ///
-    /// ⚠ Written against `MAX_*_VERSION + 1` rather than a literal. It used to say `3`, and the
+    /// Written against `MAX_*_VERSION + 1` rather than a literal. It used to say `3`, and the
     ///   document ceiling has since moved twice — a literal here would have gone on passing while
     ///   testing that a version this build fully understands is refused.
     #[test]
@@ -190,7 +190,7 @@ mod tests {
             parse(&newer_shell),
             Err(MapFileError::TooNew { wrapper, .. }) if wrapper == ahead_shell
         ));
-        // ⭐ And the refusal carries what the document says it needs, so the sentence a person
+        // And the refusal carries what the document says it needs, so the sentence a person
         //    reads can name a version instead of only saying "newer".
         let with_claim = newer_shell.replace("\"nrm\": 2", "\"nrm\": 2, \"min_tool\": \"9.9.9\"");
         assert!(matches!(
@@ -207,7 +207,7 @@ mod tests {
 
     /// A wrapper carrying the new plaintext self-description parses exactly as one without it.
     ///
-    /// ⛔ This is the compatibility promise the shell rests on: the block was added WITHOUT moving
+    /// This is the compatibility promise the shell rests on: the block was added WITHOUT moving
     /// `version`, which is only safe because a reader skips fields it does not know. This struct
     /// sets no `deny_unknown_fields` — the test is here so that adding one would be caught by a
     /// failure rather than by somebody's recovery.
@@ -224,7 +224,7 @@ mod tests {
         assert_eq!(m.sealed, "c2VhbGVk");
     }
 
-    /// ⛔⛔ THE PLAINTEXT HEADER MUST NOT BE ABLE TO SAY WHERE TO DOWNLOAD SOFTWARE.
+    /// The plaintext header must not be able to say where to download software.
     ///
     /// The wrapper is editable by anyone holding the file — it is not authenticated by anything —
     /// and the one thing a refusal is FOR is telling a person where to get a newer program. A build
@@ -263,7 +263,7 @@ mod tests {
         }
     }
 
-    /// ⭐ And a document at today's ceiling goes through. The pair is the point: with only the
+    /// And a document at today's ceiling goes through. The pair is the point: with only the
     ///    refusal above, leaving `MAX_NRM_VERSION` behind the format — which is exactly what had
     ///    happened, at 2 while documents reached 3 — reads as a passing test suite.
     #[test]

@@ -70,14 +70,14 @@ impl<'a> PlannedItem<'a> {
     /// The parts, in list order, as source references paired with the plaintext length their
     /// SEALED stream declares.
     ///
-    /// ⚠ That is [`Part::stream_plaintext_len`], not `plaintext_len`: a PADDED part was sealed
+    /// That is [`Part::stream_plaintext_len`], not `plaintext_len`: a PADDED part was sealed
     /// larger than the bytes it contributes, so the stored object — and everything sized from it —
     /// follows the padded number. The real number stays with the part and is applied when the
     /// plaintext is written out.
     pub fn refs(&self) -> Result<Vec<(BlobRef, u64)>, RefProblem> {
         let mut out = Vec::with_capacity(self.item.parts.len());
         for part in &self.item.parts {
-            // ⛔ Walrus and Filecoin by name, and nothing else: an unknown word is refused rather
+            // Walrus and Filecoin by name, and nothing else: an unknown word is refused rather
             //    than sent to an aggregator that would answer "not found" for a file that exists.
             let network = part.network_name();
             if !KNOWN_NETWORKS.contains(&network) {
@@ -176,7 +176,7 @@ pub fn networks_of(item: &Item) -> String {
 
 /// Make one path segment safe to write on any of the three desktop platforms.
 ///
-/// ⛔ It SANITISES rather than refuses, and that is a considered trade. Refusing would mean a
+/// It SANITISES rather than refuses, and that is a considered trade. Refusing would mean a
 ///    person loses a file because of a character in its name — in the one situation where the
 ///    file cannot be re-uploaded. So the bytes always land, and `renamed_from` says what the name
 ///    was, so nothing changes silently.
@@ -253,7 +253,7 @@ pub enum Note {
     NoContentHash,
     /// The list recorded a date for this file and it could not be put back on the disk.
     ///
-    /// ⛔ Reported rather than swallowed, and rather than failing the file. The bytes are the
+    /// Reported rather than swallowed, and rather than failing the file. The bytes are the
     /// recovery; a date is not. But a filesystem that refuses timestamps refuses them for every
     /// file, and a person who sees a folder of files all dated today should hear WHY from this
     /// program rather than conclude the dates were never recorded.
@@ -263,7 +263,7 @@ pub enum Note {
 /// Fetch, decrypt, verify and write one file. Returns an error message fit to show a person.
 ///
 /// `on_bytes` is called with each run of plaintext as it is produced, so a caller that has a
-/// progress bar can move it. ⛔ It is told about bytes that have been WRITTEN, not bytes that have
+/// progress bar can move it. It is told about bytes that have been WRITTEN, not bytes that have
 /// arrived — a bar that runs ahead of the disk is a bar that finishes before the file does.
 pub fn restore_item(
     planned: &PlannedItem<'_>,
@@ -310,7 +310,7 @@ pub fn restore_item(
             .map_err(|e| format!("{} could not be written ({e})", tmp.display()))?;
         for (index, (blob, part_len)) in refs.iter().enumerate() {
             let position = u32::try_from(index).expect("index < total, which is a u32");
-            // ⛔ THE PLACEMENT THIS PART MUST CLAIM comes from the loop counter — the position
+            // The placement this part must claim comes from the loop counter — the position
             //    being written into — and never from the part's own record. Reading it back out of
             //    the thing being checked compares a value with itself.
             let claimed = item.parts[index].part_index;
@@ -393,7 +393,7 @@ pub fn restore_item(
             fs::rename(&tmp, &planned.dest).map_err(|e| {
                 format!("{} could not be put in place ({e})", planned.dest.display())
             })?;
-            // ⭐ AFTER the rename, and only then. The date is the last thing a restored file needs
+            // AFTER the rename, and only then. The date is the last thing a restored file needs
             //    and the first thing that should never be allowed to hold up its bytes: an error
             //    here becomes a note, not a failure (owner directive, 2026-08-19).
             notes.extend(crate::dates::restore_date(&planned.dest, item));
@@ -416,7 +416,7 @@ pub fn restore_item(
 /// bytes belong to the file. They differ only for a PADDED part, and then by exactly the padding.
 /// Returns the bytes KEPT — which is what the file grew by.
 ///
-/// ⛔ The padding is decrypted rather than skipped, and that is not an oversight. It is sealed
+/// The padding is decrypted rather than skipped, and that is not an oversight. It is sealed
 ///    inside the same AEAD as the file's own bytes, so the chunk tags, the final-chunk flag and
 ///    the recovered length only add up if every byte goes through the decryptor. Reading a shorter
 ///    prefix would turn "this stream is intact" into "the front of this stream is intact".
@@ -527,7 +527,7 @@ mod tests {
         assert_eq!(safe_segment("C:"), "C_");
     }
 
-    /// ⛔ The invariant the whole path treatment exists for: whatever the list says, the write lands
+    /// The invariant the whole path treatment exists for: whatever the list says, the write lands
     ///    under the output directory. A list is a file somebody could have edited.
     #[test]
     fn no_planned_destination_escapes_the_output_directory() {
@@ -629,7 +629,7 @@ mod tests {
         );
     }
 
-    /// ⛔ The same item, in a list read from a FILE, is refused rather than fetched.
+    /// The same item, in a list read from a FILE, is refused rather than fetched.
     ///
     /// Nothing in a file says which bundle it was stored in, so there is no bundle to resolve
     /// against. The tempting guess — any bundle the account owns — would hand back somebody

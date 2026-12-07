@@ -120,7 +120,7 @@
   .hidden { display: none; }
   footer { color: var(--muted); font-size: 0.85rem; margin-top: 32px; }
 
-  /* ⛔ Media rules last. A later rule of equal weight wins, so a width rule written above the
+  /* Media rules last. A later rule of equal weight wins, so a width rule written above the
      ordinary ones is a width rule that silently does nothing. */
   @media (min-width: 40rem) {
     .list-row { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
@@ -480,9 +480,9 @@
   // THE CLEAR. That is why this reads a short head slice first and decides from it: a kit must never
   // be read into this page at all, because reading it is what puts the NMTS key in the browser.
   //
-  // ⛔ The slice is bounded on purpose. The kit's own layout puts the theft warning above the key,
+  // The slice is bounded on purpose. The kit's own layout puts the theft warning above the key,
   //    so a first line is a heading and nothing else, and this looks at far less than that.
-  // ⛔ DO NOT "improve" this by reading the whole file and checking afterwards. By then it has been
+  // DO NOT "improve" this by reading the whole file and checking afterwards. By then it has been
   //    read, and the extension watching this page has already seen it.
   var HEAD_BYTES = 64;
 

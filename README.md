@@ -41,25 +41,23 @@ Either of these:
 Neither the key nor the list is ever sent anywhere. Things derived from your key do go out when
 you use `--find`; see [What it does over the network](#what-it-does-over-the-network).
 
-## 🚫 What it cannot do
+## 📋 Before you run it
 
-- **Find your files without the recovery list.** The list is the index: it holds each file's key
-  and where its pieces are stored. Blob addresses on Walrus derive from content, so nothing
-  computes them from an NMTS key alone. If the account switched the storage-network copy on,
-  `--find` can look a copy up from your NMTS key; otherwise save the file while you can.
-- **Recover anything you deleted.** Deleting a file in NMTS destroys its key, and the key is what
+- **Keep the recovery list.** The list is the index: it holds each file's key and where its
+  pieces are stored. Blob addresses on Walrus derive from content, so they come from the list,
+  not from an NMTS key. If the account switched the storage-network copy on, `--find` looks a copy
+  up from your NMTS key.
+- **Deleted files stay deleted.** Deleting a file in NMTS destroys its key, and the key is what
   this program needs.
-- **Prove a blob is still stored.** It finds out by fetching it.
-- **Tell which Walrus network a list written before 2026-08-19 refers to.** Both aggregators are
+- **Lists written before 2026-08-19 do not name their Walrus network.** Both aggregators are
   tried, mainnet first. Lists written from that date on carry the chain inside the sealed document;
   `--aggregator` overrides all of it.
-- **Contact storage addresses the list itself names**, unless you ask with
-  `--use-recorded-aggregators`. A kit somebody hands you is a document they sealed, that list of
-  hosts included, and contacting one tells its operator when and from where you recovered. The
-  addresses are printed either way.
-- **Open a list newer than itself.** The list format carries a version, and an older build stops
-  and says so rather than guessing at bytes. `nmts-recovery --version` prints the newest list
-  version it reads.
+- **Storage addresses the list itself names are used only with `--use-recorded-aggregators`.** A
+  kit somebody hands you is a document they sealed, that list of hosts included, and contacting
+  one tells its operator when and from where you recovered. The addresses are printed either way.
+- **A list newer than the program stops it.** The list format carries a version, and an older
+  build stops and says so rather than guessing at bytes. `nmts-recovery --version` prints the
+  newest list version it reads.
 
 ## 📦 Get it
 

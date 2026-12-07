@@ -11,7 +11,7 @@
 //!    internet. Each of the four checks that stop that is tested on its own, with everything else
 //!    correct, so a test that passes proves that one check and not the accident of another.
 //!
-//! ⛔ These tests speak raw HTTP over a socket rather than using an HTTP client, because half of
+//! These tests speak raw HTTP over a socket rather than using an HTTP client, because half of
 //!    them need to send a header a client would insist on setting correctly.
 
 use std::io::{BufRead, BufReader, Read, Write};
@@ -106,7 +106,7 @@ impl Window {
         self.poll(&format!("reached \"{want}\""), |s| s["phase"] == want)
     }
 
-    /// ⛔ ONE READ IS A RACE that hides on a fast machine: `POST /api/map` hands the file to
+    /// One read is a race that hides on a fast machine: `POST /api/map` hands the file to
     ///    another thread and answers at once. And the phase cannot stand in for the note —
     ///    `need-map` means both "nothing given yet" and "what you gave was refused".
     fn wait_for_note(&self) -> String {
@@ -268,7 +268,7 @@ fn the_window_gives_the_files_back() {
     );
     assert_eq!(done["job"]["done"], 2);
 
-    // ⛔ The bytes, not the report. A window that says "2 of 2 done" over an empty folder is the
+    // The bytes, not the report. A window that says "2 of 2 done" over an empty folder is the
     //    failure this test exists to catch.
     assert_eq!(
         std::fs::read(out.join("docs/letter.txt")).expect("letter"),
@@ -277,7 +277,7 @@ fn the_window_gives_the_files_back() {
     assert_eq!(std::fs::read(out.join("big.bin")).expect("big"), big);
 }
 
-/// ⛔ The NMTS key must not appear in anything the program prints. It is read from a file here
+/// The NMTS key must not appear in anything the program prints. It is read from a file here
 ///    rather than typed, so nothing echoes it — which is exactly the state a stray debug line would
 ///    quietly end, in the one program whose output somebody might paste into a support thread.
 #[test]
@@ -446,7 +446,7 @@ fn the_api_needs_the_token_in_a_header() {
     assert_eq!(w.get("/api/state", Some(&w.token)).status, 200);
 }
 
-/// ⛔ DNS rebinding. A page on the internet cannot open a socket to this port directly, but it can
+/// DNS rebinding. A page on the internet cannot open a socket to this port directly, but it can
 ///    load a name that resolves to 127.0.0.1 and then talk to whatever is listening. The socket is
 ///    genuinely local in that case; the ONLY thing that tells the two apart is the name the client
 ///    asked for. This test holds the check that reads it.
@@ -527,7 +527,7 @@ fn the_page_is_served_under_a_policy_and_never_shared_across_origins() {
     assert!(head.contains("content-security-policy:"), "{}", answer.head);
     assert!(head.contains("script-src 'nonce-"), "{}", answer.head);
     assert!(head.contains("default-src 'none'"), "{}", answer.head);
-    // ⛔ Nothing may hand this window's answers to another origin.
+    // Nothing may hand this window's answers to another origin.
     assert!(
         !head.contains("access-control-allow-origin"),
         "the server offered itself to other origins"
@@ -541,8 +541,8 @@ fn the_page_is_served_under_a_policy_and_never_shared_across_origins() {
 
 /// A body larger than the cap is refused on the strength of what it claims, before it is read.
 ///
-/// ⚠ IT USED TO ASSERT ONLY THE STATUS, AND 400 IS ALSO WHAT A TIMEOUT PRODUCES (found
-///   2026-08-20). The test would have stayed green with the cap deleted: the body never arrives, so
+/// It used to assert only the status, and 400 is also what a timeout produces (found
+///   2026-08-20). The test would have kept passing with the cap deleted: the body never arrives, so
 ///   the read times out and answers 400 fifteen seconds later. It now reads the reason and the
 ///   clock, which is the difference between "refused" and "gave up waiting".
 #[test]
@@ -568,7 +568,7 @@ fn an_enormous_body_is_refused_without_being_read() {
 
 /// A request with more headers than the parser reads is refused, and nothing is acted on.
 ///
-/// ⚠ This one asserts an OUTCOME, not a check. Removing the header-budget check in `http.rs` leaves
+/// This one asserts an OUTCOME, not a check. Removing the header-budget check in `http.rs` leaves
 ///    this test green, because the body then gets read from the wrong offset and fails to parse as
 ///    JSON — a 400 either way. That is worth writing down rather than leaving as an implied gate:
 ///    the check is there so the parser cannot be made to disagree with the sender about where the
@@ -594,7 +594,7 @@ fn a_request_with_more_headers_than_the_parser_reads_is_refused() {
     );
 }
 
-/// ⛔ A CALLER WHO IS ABOUT TO BE REFUSED MUST NOT GET TO CHOOSE WHAT THIS PROGRAM HOLDS.
+/// A caller who is about to be refused must not get to choose what this program holds.
 ///
 /// The body used to be read — and its declared length allocated — before the `Host` check and the
 /// token check had run. Anything on this machine could open a socket, say `Content-Length:
@@ -635,7 +635,7 @@ fn a_large_body_is_refused_on_routes_that_have_no_use_for_one() {
     let answer = speak(w.port, raw.as_bytes());
     let took = started.elapsed();
     assert_eq!(answer.status, 400, "{}", answer.body);
-    // ⛔ THE STATUS ALONE PROVES NOTHING HERE (learned while writing this test): a body that is
+    // The status alone proves nothing here (learned while writing this test): a body that is
     //    announced and never sent also ends in 400, by timing out. What is being measured is that
     //    the SIZE was refused, at the header, before anything waited for a single byte.
     assert!(
@@ -648,10 +648,10 @@ fn a_large_body_is_refused_on_routes_that_have_no_use_for_one() {
     assert_eq!(w.state()["phase"], "need-map");
 }
 
-/// ⛔ The NMTS key must not have a way in through this channel. There is no route that takes
+/// The NMTS key must not have a way in through this channel. There is no route that takes
 ///    one, and if one is ever added this test is what notices.
 ///
-/// ⚠ THIS TEST USED TO PROVE LESS THAN ITS NAME SAID (found 2026-08-20, adversarial review). It
+/// This test used to prove less than its name said (found 2026-08-20, adversarial review). It
 ///   checked four named routes for a `code` FIELD — and the way a code could actually arrive was
 ///   none of those: `/api/map` takes an arbitrary text body, and a recovery KIT is a text file with
 ///   the NMTS key inside it. The published README says "no route in the control channel takes
@@ -685,13 +685,13 @@ fn no_route_accepts_an_account_code() {
 
 /// A kit offered to the control channel is refused, and refused AS A KIT.
 ///
-/// ⛔ WHY THE WORDING IS PART OF THE TEST. The generic answer ("this file is not an NMTS recovery
+/// Why the wording is part of the test. The generic answer ("this file is not an NMTS recovery
 ///    list") sends a person who saved only the kit — the one-file artefact the product tells people
 ///    to keep — round the same loop again, and the loop runs through a browser that must never see
 ///    their NMTS key. The refusal has to name the file for what it is and give the command that
 ///    works, or the design's rule and the person's only path are in contradiction.
 ///
-/// ⛔ The page refuses a kit BEFORE reading it, which is where the protection actually lives; this
+/// The page refuses a kit BEFORE reading it, which is where the protection actually lives; this
 ///    is the second line, for text that reaches the channel some other way.
 #[test]
 fn a_kit_is_refused_by_name_with_the_terminal_command() {
