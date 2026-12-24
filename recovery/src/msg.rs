@@ -218,10 +218,8 @@ pub fn network_display(name: &str) -> &str {
 // ── Looking the list up on the storage network ───────────────────────────────────────────────
 
 pub const FIND_LOOKING: Line = Line(
-    "Looking for your recovery list on the storage network. Your NMTS key stays here; what \
-     goes out is a question about these public addresses:",
-    "Walrus에서 복구 목록을 찾고 있습니다. NMTS 키는 이 기계 밖으로 나가지 않고, 밖으로 나가는 \
-     것은 아래 공개 주소에 대한 물음뿐입니다:",
+    "Looking for your recovery list on the storage network, asking about these public addresses:",
+    "Walrus에서 복구 목록을 찾고 있습니다. 아래 공개 주소를 조회합니다:",
 );
 
 pub const FIND_FOUND: Line = Line("Found it in bundle", "찾았습니다. 묶음");

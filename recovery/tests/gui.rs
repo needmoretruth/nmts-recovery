@@ -569,7 +569,7 @@ fn an_enormous_body_is_refused_without_being_read() {
 /// A request with more headers than the parser reads is refused, and nothing is acted on.
 ///
 /// This one asserts an OUTCOME, not a check. Removing the header-budget check in `http.rs` leaves
-///    this test green, because the body then gets read from the wrong offset and fails to parse as
+///    this test passing, because the body then gets read from the wrong offset and fails to parse as
 ///    JSON — a 400 either way. That is worth writing down rather than leaving as an implied gate:
 ///    the check is there so the parser cannot be made to disagree with the sender about where the
 ///    body starts, and what holds THAT is reading the code, not this test.

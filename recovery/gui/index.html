@@ -118,7 +118,6 @@
   dl.facts dt:first-child { margin-top: 0; }
   dl.facts dd { margin: 0; overflow-wrap: anywhere; }
   .hidden { display: none; }
-  footer { color: var(--muted); font-size: 0.85rem; margin-top: 32px; }
 
   /* Media rules last. A later rule of equal weight wins, so a width rule written above the
      ordinary ones is a width rule that silently does nothing. */
@@ -199,7 +198,6 @@
     </p>
   </section>
 
-  <footer id="footer"></footer>
 </main>
 
 <script nonce="__CSP_NONCE__">
@@ -220,7 +218,7 @@
       offline: "This page does nothing on its own. Run nmts-recovery --gui in a terminal and open the address it prints.",
       toggle: "한국어",
       mapHead: "1. Choose your recovery list",
-      mapHelp: "The .nmtsmap file you saved from NMTS. It stays on this machine; nothing is uploaded.",
+      mapHelp: "The .nmtsmap file you saved from NMTS.",
       codeHead: "2. Type your NMTS key in the terminal",
       codeHelp: "Go to the terminal window that started this program. It is waiting for your NMTS key or its 15-word recovery phrase.",
       codeWhy: "Your NMTS key is never typed into a browser. It is the master key for your account, and a browser page is the one place on this machine that other software can read.",
@@ -248,14 +246,13 @@
       sendFail: "The program did not answer. It may have closed.",
       kitRefused: "That is a recovery kit, not a recovery list. A kit holds your NMTS key, and your NMTS key must not go through a browser. Open a terminal and run:  nmts-recovery --map <that file>",
       closed: "The program has closed. You can close this tab.",
-      footer: "This page talks only to the program on this machine. Nothing here reaches the internet, and no NMTS server is contacted at any point.",
     },
     ko: {
       tagline: "NMTS 없이, NMTS에 올린 파일을 되찾습니다.",
       offline: "이 화면은 혼자서는 아무 일도 하지 않습니다. 터미널에서 nmts-recovery --gui 를 실행하고, 거기 찍히는 주소를 여십시오.",
       toggle: "English",
       mapHead: "1. 복구 목록 파일을 고르십시오",
-      mapHelp: "NMTS에서 저장해 두신 .nmtsmap 파일입니다. 이 기계 밖으로 나가지 않습니다.",
+      mapHelp: "NMTS에서 저장해 두신 .nmtsmap 파일입니다.",
       codeHead: "2. NMTS 키는 터미널에 입력하십시오",
       codeHelp: "이 프로그램을 실행한 터미널 창으로 가십시오. NMTS 키나 15단어 복구 구문을 기다리고 있습니다.",
       codeWhy: "NMTS 키는 브라우저에 입력하지 않습니다. 계정의 모든 열쇠가 거기서 나오는데, 브라우저 화면은 이 기계에서 다른 프로그램이 들여다볼 수 있는 유일한 자리입니다.",
@@ -283,7 +280,6 @@
       sendFail: "프로그램이 답하지 않습니다. 이미 닫힌 것일 수 있습니다.",
       kitRefused: "그것은 복구 키트이고 복구 목록이 아닙니다. 키트에는 NMTS 키가 들어 있고, NMTS 키는 브라우저를 지나가면 안 됩니다. 터미널에서 다음을 실행하십시오:  nmts-recovery --map <그 파일>",
       closed: "프로그램이 닫혔습니다. 이 탭을 닫으셔도 됩니다.",
-      footer: "이 화면은 이 기계 안의 프로그램하고만 이야기합니다. 여기서 인터넷으로 나가는 것은 없고, NMTS 서버에는 한 번도 접속하지 않습니다.",
     },
   };
 
@@ -343,7 +339,6 @@
     $("tagline").textContent = s.tagline;
     $("lang-toggle").textContent = s.toggle;
     $("offline-text").textContent = s.offline;
-    $("footer").textContent = s.footer;
     $("map-head").textContent = s.mapHead;
     $("map-help").textContent = s.mapHelp;
     $("code-head").textContent = s.codeHead;
