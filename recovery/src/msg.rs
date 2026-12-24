@@ -532,6 +532,14 @@ pub const WALLET_PRF_LENGTH: Line = Line(
      서명으로 슬롯을 엽니다.",
 );
 
+/// Facts: an NMT Account's key for NMTS of the wrong length. Unreachable here for the same reason.
+pub const WALLET_NMT_KEY_LENGTH: Line = Line(
+    "An NMT Account's key for NMTS must be {expected} bytes, got {got}. This program opens a slot with \
+     a wallet signature, not an NMT Account.",
+    "NMT 계정이 NMTS에 건네는 키는 {expected}바이트여야 하는데 {got}바이트입니다. 이 프로그램은 NMT \
+     계정이 아니라 지갑 서명으로 슬롯을 엽니다.",
+);
+
 /// Facts: the slot's second byte names a kind this layer has not reserved (`{kind}`).
 /// Reachable only from a slot this program did not write.
 pub const WALLET_SLOT_KIND: Line = Line(
@@ -661,6 +669,7 @@ pub const ALL_LINES: &[Line] = &[
     WALLET_SLOT_VERSION,
     WALLET_SLOT_KIND,
     WALLET_PRF_LENGTH,
+    WALLET_NMT_KEY_LENGTH,
     WALLET_SLOT_DOES_NOT_OPEN,
     WALLET_ADDRESS_NOT_CANONICAL,
     WALLET_ACCOUNT_ZERO,

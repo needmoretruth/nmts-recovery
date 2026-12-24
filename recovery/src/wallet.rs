@@ -219,6 +219,10 @@ fn refusal(why: &OpenerRefusal, lang: Lang) -> String {
             .get(lang)
             .replace("{expected}", &opener::PASSKEY_PRF_LEN.to_string())
             .replace("{got}", &got.to_string()),
+        OpenerRefusal::NmtAccountKeyLength { got } => msg::WALLET_NMT_KEY_LENGTH
+            .get(lang)
+            .replace("{expected}", &opener::NMT_ACCOUNT_KEY_LEN.to_string())
+            .replace("{got}", &got.to_string()),
         OpenerRefusal::DoesNotOpen => msg::WALLET_SLOT_DOES_NOT_OPEN.get(lang).into(),
     }
 }
@@ -294,6 +298,7 @@ mod tests {
             OpenerRefusal::SlotVersion { version: 0x02 },
             OpenerRefusal::SlotKind { kind: 0x09 },
             OpenerRefusal::PrfLength { got: 31 },
+            OpenerRefusal::NmtAccountKeyLength { got: 31 },
             OpenerRefusal::DoesNotOpen,
         ];
         for lang in [Lang::En, Lang::Ko] {
